@@ -1,0 +1,544 @@
+"""Bhai Gyaan ML: beginner notebooks, one per reel (ML #1 to ML #10).
+Style: very small steps, tiny data you can read, Hinglish explanations, simple code, "Try karo" at the end.
+Run:  python build_beginner_notebooks.py <repo_dir>      (writes <repo_dir>/notebooks/*.ipynb)
+"""
+import sys
+from pathlib import Path
+import nbformat as nbf
+
+OUT = Path(sys.argv[1] if len(sys.argv) > 1 else 'repo') / 'notebooks'
+OUT.mkdir(parents=True, exist_ok=True)
+
+
+def build(name, cells):
+    nb = nbf.v4.new_notebook()
+    nb.metadata = {'kernelspec': {'display_name': 'Python 3', 'language': 'python', 'name': 'python3'},
+                   'language_info': {'name': 'python'}, 'colab': {'provenance': []}}
+    for kind, src in cells:
+        src = src.strip('\n')
+        nb.cells.append(nbf.v4.new_markdown_cell(src) if kind == 'md' else nbf.v4.new_code_cell(src))
+    nbf.write(nb, OUT / f'{name}.ipynb')
+
+
+def head(n, title, story, learn):
+    return ('md', f"""# ML #{n} · {title}
+**Bhai Gyaan ☕ · Day {n} / 70** · reel ka code wala notebook
+
+**Reel mein kya tha:** {story}
+
+**Is notebook mein seekhega:**
+{learn}
+
+> **Kaise chalayein:** Google Colab pe khol, phir upar menu se `Runtime → Run all`. Ya har cell pe `Shift + Enter` daba ke ek-ek karke chala.
+> Koi file download nahi karni, saara data notebook ke andar hi hai.""")
+
+
+END = ('md', """---
+### Yaad rakh 🧠
+{0}
+
+Code samajh nahi aaya? Reel pe comment kar, Bhai samjha dega. **Kal ka episode:** {1}""")
+
+# ═══════════════════════════════ ML #1 ═══════════════════════════════
+build('ML01_What_is_ML_Spam_Filter', [
+head(1, 'What is Machine Learning? · Spam filter',
+     'Rule likha "agar mail mein *lottery* hai toh spam". Spammer ne likha *L0ttery*, rule fail. Machine Learning mein computer rule khud seekhta hai, examples dekh ke.',
+     '- Pehle haath se rule banana (purana tareeka)\n- Phir computer ko examples dikha ke khud seekhne dena (Machine Learning)\n- Dekhna ki naye, tedhe-medhe spam pe kaun jeetta hai'),
+('md', "## Step 1: Tools import kar\nYe libraries Colab mein pehle se hoti hain."),
+('code', """import pandas as pd
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB"""),
+('md', "## Step 2: Thode se messages\nHar message ke saath uska jawab bhi hai: `spam` ya `ham` (ham = normal mail)."),
+('code', """data = [
+    ("You won a lottery, claim your prize now", "spam"),
+    ("Free gift card, click this link", "spam"),
+    ("Congratulations, you won cash prize", "spam"),
+    ("Claim free money now, limited offer", "spam"),
+    ("Hot offer just for you, click now", "spam"),
+    ("Beta khana khaya? Call kar", "ham"),
+    ("Meeting kal 10 baje hai", "ham"),
+    ("Notes bhej de yaar, exam hai", "ham"),
+    ("Mummy ne doodh mangwaya hai", "ham"),
+    ("Train 6 baje ki hai, station aa ja", "ham"),
+]
+df = pd.DataFrame(data, columns=["message", "label"])
+df"""),
+('md', "## Step 3: Purana tareeka, haath ka rule\nHum khud rule likhte hain: *lottery* ya *prize* dikha toh spam."),
+('code', """def rule_filter(message):
+    words = message.lower()
+    if "lottery" in words or "prize" in words:
+        return "spam"
+    return "ham"
+
+print(rule_filter("You won a lottery"))     # pakda gaya
+print(rule_filter("You won a L0ttery"))     # zero laga diya, rule fail!"""),
+('md', "Dekha? Spammer ne `o` ki jagah `0` likha aur rule andha ho gaya. Har naye trick ke liye naya rule likhega kya?"),
+('md', "## Step 4: Machine Learning wala tareeka\nComputer words ko gin-ta hai (**CountVectorizer**), phir examples se seekhta hai ki kaunse words spam mein zyada aate hain (**Naive Bayes**)."),
+('code', """vectorizer = CountVectorizer()
+X = vectorizer.fit_transform(df["message"])   # words -> numbers
+y = df["label"]                               # sahi jawab
+
+model = MultinomialNB()
+model.fit(X, y)                               # yahan seekhna hota hai
+print("Model ne seekh liya ✅")"""),
+('md', "## Step 5: Naye messages pe test kar\nIn messages ko model ne kabhi nahi dekha."),
+('code', """new_messages = [
+    "You won a L0ttery, claim free cash now",
+    "Click now for your free gift",
+    "Kal exam hai, notes bhej",
+    "Beta call kar, khana ready hai",
+]
+predictions = model.predict(vectorizer.transform(new_messages))
+for msg, p in zip(new_messages, predictions):
+    print(f"{p:5} <- {msg}")"""),
+('md', "`L0ttery` wala word model ne kabhi nahi dekha, phir bhi baaki words (*won, claim, free, cash*) dekh ke usne spam pakad liya. **Yahi hai Machine Learning:** rule hum nahi likhte, data se seekha jaata hai."),
+('md', """## Try karo 💪
+1. `data` mein 2 naye spam aur 2 naye ham messages daal, phir Step 4 aur 5 dobara chala.
+2. `new_messages` mein apna khud ka message likh ke dekh, model kya bolta hai."""),
+('md', END[1].format('ML = computer ko rules nahi, **examples** do. Wo khud pattern seekhta hai.', 'AI vs ML vs Deep Learning')),
+])
+
+# ═══════════════════════════════ ML #2 ═══════════════════════════════
+build('ML02_AI_vs_ML_vs_DL', [
+head(2, 'AI vs ML vs Deep Learning',
+     'AI ek bada chhaata hai. Uske neeche ML (data se seekhna, jaise Netflix). ML ke andar Deep Learning (neural network, layer ke upar layer, jaise ChatGPT).',
+     '- Ek hi sawaal teen tareeke se: **AI rule**, **ML model**, **Deep Learning neural network**\n- Sawaal: *kya is user ko Korean drama pasand aayega?* (Netflix wala example)'),
+('md', "## Step 1: Import"),
+('code', """import pandas as pd
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.neural_network import MLPClassifier"""),
+('md', "## Step 2: Data: users ne kya dekha\n- `korean_dekhe`: pichhle hafte kitne Korean drama dekhe\n- `romance_dekhe`: kitni romantic movies dekhi\n- `pasand`: naya Korean drama pasand aaya? (1 = haan, 0 = nahi)"),
+('code', """df = pd.DataFrame({
+    "korean_dekhe":  [3, 0, 5, 1, 0, 4, 2, 0, 6, 1, 3, 0],
+    "romance_dekhe": [2, 0, 4, 3, 1, 1, 2, 0, 5, 0, 0, 4],
+    "pasand":        [1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 0],
+})
+df"""),
+('md', "## Step 3: AI (purana style): haath ka rule\nAI ka matlab bas *machine jo smart kaam kare*. Ek simple if-else bhi AI hai."),
+('code', """def ai_rule(korean, romance):
+    return 1 if korean >= 2 else 0     # rule humne socha
+
+df["ai_guess"] = [ai_rule(k, r) for k, r in zip(df.korean_dekhe, df.romance_dekhe)]
+print("AI rule sahi kitne:", (df.ai_guess == df.pasand).sum(), "/", len(df))"""),
+('md', "## Step 4: ML: data se rule khud seekh\n**Decision Tree** data dekh ke khud sawaal banata hai (\"korean > 1?\")."),
+('code', """X = df[["korean_dekhe", "romance_dekhe"]]
+y = df["pasand"]
+
+ml_model = DecisionTreeClassifier(max_depth=2, random_state=0)
+ml_model.fit(X, y)
+print("ML model sahi kitne:", (ml_model.predict(X) == y).sum(), "/", len(df))"""),
+('md', "## Step 5: Deep Learning: chhota sa neural network\nDeep Learning bhi ML hi hai, bas andar **neurons ki layers** hoti hain. Yahan 2 layers, 8-8 neurons."),
+('code', """dl_model = MLPClassifier(hidden_layer_sizes=(8, 8), max_iter=3000, random_state=0)
+dl_model.fit(X, y)
+print("Neural network sahi kitne:", (dl_model.predict(X) == y).sum(), "/", len(df))"""),
+('md', "## Step 6: Naye user pe teeno se poochh"),
+('code', """naya_user = pd.DataFrame({"korean_dekhe": [3], "romance_dekhe": [1]})
+print("AI rule     :", ai_rule(3, 1))
+print("ML model    :", ml_model.predict(naya_user)[0])
+print("Deep Learning:", dl_model.predict(naya_user)[0])"""),
+('md', """**Farak samajh:**
+| | Kaun rule banata hai? | Example |
+|---|---|---|
+| **AI** | koi bhi tareeka jo smart lage (rule bhi) | if-else chess bot |
+| **ML** | computer, data se | Netflix recommendation |
+| **Deep Learning** | computer, neural network se (bahut saara data chahiye) | ChatGPT, face unlock |
+
+Chhote data pe Deep Learning ka koi faayda nahi. Wo tab chamakta hai jab lakhon examples hon."""),
+('md', """## Try karo 💪
+1. `ai_rule` ko badal ke `korean >= 3` kar, score kya hua?
+2. `naya_user` mein `korean_dekhe = 0` daal ke dekh."""),
+('md', END[1].format('AI ⊃ ML ⊃ Deep Learning. Har Deep Learning ML hai, har ML AI hai. Ulta nahi.', 'Supervised Learning')),
+])
+
+# ═══════════════════════════════ ML #3 ═══════════════════════════════
+build('ML03_Supervised_Learning', [
+head(3, 'Supervised Learning · answer key ke saath padhai',
+     'Supervised = computer ko sawaal bhi do aur sahi jawab (label) bhi. Jawab number ho toh **Regression** (ghar ka daam), category ho toh **Classification** (spam / not spam).',
+     '- Regression: ghar ka size dekh ke daam batana\n- Classification: mail dekh ke spam ya not spam batana'),
+('md', "## Step 1: Import"),
+('code', """import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression, LogisticRegression"""),
+('md', "## Part A: Regression (jawab = number)\n### Step 2: Gharon ka data\nSize (square feet) aur uska daam (lakh rupaye). Daam = **label**, answer key."),
+('code', """ghar = pd.DataFrame({
+    "size_sqft":  [400, 500, 650, 800, 900, 1100, 1300, 1500],
+    "daam_lakh":  [30,  38,  48,  60,  66,  80,   95,  110],
+})
+ghar"""),
+('code', """plt.scatter(ghar.size_sqft, ghar.daam_lakh)
+plt.xlabel("Size (sq ft)"); plt.ylabel("Daam (lakh)"); plt.title("Bada ghar = zyada daam")
+plt.show()"""),
+('md', "### Step 3: Model ko answer key ke saath padha"),
+('code', """reg = LinearRegression()
+reg.fit(ghar[["size_sqft"]], ghar["daam_lakh"])
+
+naya = pd.DataFrame({"size_sqft": [1000]})
+print("1000 sq ft ka andaza:", round(reg.predict(naya)[0], 1), "lakh")"""),
+('md', "## Part B: Classification (jawab = category)\n### Step 4: Mails ka data\nDo simple numbers: mail mein kitne *offer/free* jaise words hain, aur kitne links hain."),
+('code', """mail = pd.DataFrame({
+    "offer_words": [5, 4, 6, 0, 1, 0, 7, 1, 0, 5],
+    "links":       [3, 2, 4, 0, 0, 1, 5, 0, 0, 3],
+    "label":       ["spam", "spam", "spam", "not spam", "not spam", "not spam", "spam", "not spam", "not spam", "spam"],
+})
+mail"""),
+('code', """clf = LogisticRegression()
+clf.fit(mail[["offer_words", "links"]], mail["label"])
+
+naye_mail = pd.DataFrame({"offer_words": [6, 0], "links": [3, 0]})
+print(clf.predict(naye_mail))   # pehla 'hot offer' type, doosra 'beta khana khaya?'"""),
+('md', """**Dono mein common kya hai?** Har example ke saath **sahi jawab (label)** diya tha. Isliye *supervised*.
+- Number nikla (daam) → **Regression**
+- Category nikli (spam / not spam) → **Classification**"""),
+('md', """## Try karo 💪
+1. `naya` mein 2000 sq ft daal ke daam dekh.
+2. Ek mail bana jisme `offer_words = 2, links = 1`, model kya bolta hai?"""),
+('md', END[1].format('Supervised = input + label. Label number ho toh Regression, category ho toh Classification.', 'Unsupervised Learning')),
+])
+
+# ═══════════════════════════════ ML #4 ═══════════════════════════════
+build('ML04_Unsupervised_Customer_Groups', [
+head(4, 'Unsupervised Learning · supermarket ke customer groups',
+     'Kisi customer ke maathe pe nahi likha ki wo kaun hai. Computer sirf bill dekhta hai aur jo log ek jaisa kharidte hain unko ek group mein daal deta hai: subah wali aunty log, raat ke hostel wale, weekend party wale. **Label koi nahi, phir bhi pattern.**',
+     '- Bina label wala data\n- **K-Means** se 3 group banana\n- Groups ko baad mein naam dena (naam hum dete hain, computer nahi)'),
+('md', "## Step 1: Import"),
+('code', """import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans"""),
+('md', "## Step 2: Customers ka data\nSirf do cheezein: dukaan pe **kitne baje aaya** aur **kitne ka bill** bana. Koi label nahi!"),
+('code', """np.random.seed(1)
+aunty  = np.column_stack([np.random.normal(8, 1, 15),  np.random.normal(300, 60, 15)])   # subah, chhota bill
+hostel = np.column_stack([np.random.normal(23, 1, 15), np.random.normal(250, 50, 15)])   # raat, Maggi-chips
+party  = np.column_stack([np.random.normal(19, 1, 15), np.random.normal(1500, 200, 15)]) # shaam, bada bill
+
+customers = pd.DataFrame(np.vstack([aunty, hostel, party]), columns=["time_baje", "bill_rupaye"]).round(0)
+customers.head(8)"""),
+('code', """plt.scatter(customers.time_baje, customers.bill_rupaye, color="gray")
+plt.xlabel("Kitne baje aaya"); plt.ylabel("Bill (₹)"); plt.title("Computer ko bas ye dikhta hai")
+plt.show()"""),
+('md', "## Step 3: K-Means se groups bana\nHum bolte hain *3 group bana*. Baaki wo khud dekhta hai ki kaun kiske paas hai."),
+('code', """kmeans = KMeans(n_clusters=3, n_init=10, random_state=0)
+customers["group"] = kmeans.fit_predict(customers[["time_baje", "bill_rupaye"]])
+customers.sample(8, random_state=2)"""),
+('code', """plt.scatter(customers.time_baje, customers.bill_rupaye, c=customers.group, cmap="viridis")
+plt.xlabel("Kitne baje aaya"); plt.ylabel("Bill (₹)"); plt.title("3 group khud ban gaye")
+plt.show()"""),
+('md', "## Step 4: Har group ka average dekh, phir naam de"),
+('code', """customers.groupby("group")[["time_baje", "bill_rupaye"]].mean().round(0)"""),
+('md', """Ab **hum** naam dete hain: subah + chhota bill = *aunty log*, raat + chhota bill = *hostel wale*, shaam + bada bill = *party wale*.
+Supermarket har group ko alag offer bhejega. Isko kehte hain **Customer Segmentation**.
+
+> Dhyan de: K-Means ka scale ka khayal. Yahan bill hazaron mein hai aur time 24 tak, isliye group zyada bill se bante hain. Real kaam mein pehle `StandardScaler` lagate hain."""),
+('md', """## Try karo 💪
+1. `n_clusters=2` kar ke dekh, kaunse do group mil gaye?
+2. Ek naya customer bana: raat 22 baje, ₹1400 bill. `kmeans.predict([[22, 1400]])` chala, kis group mein gaya?"""),
+('md', END[1].format('Unsupervised = label nahi, phir bhi data mein group ya pattern dhoondhna.', 'Reinforcement Learning')),
+])
+
+# ═══════════════════════════════ ML #5 ═══════════════════════════════
+build('ML05_Reinforcement_Learning_Car', [
+head(5, 'Reinforcement Learning · gaadi khud chalna seekhti hai',
+     'Koi answer key nahi. Gaadi (agent) sadak (environment) pe action leti hai. Sahi gayi toh reward (+), thoka toh penalty (−). Lakhon baar try karke seekhti hai.',
+     '- Ek chhoti si sadak banana (6 dabbe)\n- Gaadi ko **trial and error** se ghar pahunchna sikhana (Q-learning)\n- Dekhna ki reward se dimaag kaise banta hai'),
+('md', "## Step 1: Sadak bana\n```\n[0] [1] [2] [3] [4] [5=GHAR 🏠]\n```\nGaadi dabba 0 pe hai. Har step pe do action: `0 = peeche`, `1 = aage`.\n- Ghar pahuncha: **+10**\n- Har step: **−1** (petrol jalta hai)\n- Dabba 0 se peeche gaya: deewar se thoka, **−10**"),
+('code', """import numpy as np
+np.random.seed(0)
+
+N = 6          # dabbe
+GHAR = 5
+
+def step(position, action):
+    if action == 1:                 # aage
+        position += 1
+    else:                           # peeche
+        position -= 1
+    if position < 0:                # deewar!
+        return 0, -10, False
+    if position == GHAR:
+        return position, +10, True
+    return position, -1, False"""),
+('md', "## Step 2: Gaadi ka dimaag: Q-table\nHar dabbe pe har action ka ek score. Shuru mein sab zero, gaadi kuch nahi jaanti."),
+('code', """Q = np.zeros((N, 2))   # rows = dabba, columns = [peeche, aage]
+Q"""),
+('md', "## Step 3: 200 baar try kar (trial and error)\nKabhi random action (naya try), kabhi jo best laga. Har baar reward dekh ke score update."),
+('code', """alpha, gamma, explore = 0.5, 0.9, 0.3
+
+for episode in range(200):
+    pos, done = 0, False
+    while not done:
+        if np.random.rand() < explore:
+            action = np.random.randint(2)          # kuch naya try
+        else:
+            action = int(np.argmax(Q[pos]))        # jo best laga
+        new_pos, reward, done = step(pos, action)
+        # score update: reward + aage ka best
+        Q[pos, action] += alpha * (reward + gamma * Q[new_pos].max() * (not done) - Q[pos, action])
+        pos = new_pos
+
+Q.round(1)"""),
+('md', "Har row mein `aage` wala score bada ho gaya. Kisi ne bataya nahi, gaadi ne khud reward dekh ke seekha."),
+('md', "## Step 4: Ab seekhi hui gaadi chala"),
+('code', """pos, path = 0, [0]
+while pos != GHAR:
+    action = int(np.argmax(Q[pos]))
+    pos, _, _ = step(pos, action)
+    path.append(pos)
+print("Raasta:", " -> ".join(map(str, path)), "🏠")"""),
+('md', """## Try karo 💪
+1. Loop `200` ki jagah `5` baar chala (Step 2 se dobara). Q-table kaisa dikhta hai?
+2. Har step ka reward `-1` ki jagah `0` kar, kya badla?"""),
+('md', END[1].format('Reinforcement Learning = action → reward/penalty → behtar action. Answer key nahi, sirf trial and error.', 'Data, Features aur Labels')),
+])
+
+# ═══════════════════════════════ ML #6 ═══════════════════════════════
+build('ML06_Data_Features_Labels', [
+head(6, 'Data, Features aur Labels · Bandra vs Virar',
+     'Same size ke do ghar: ek ₹40 lakh, ek ₹4 crore. Farak size mein nahi, **location** mein hai. Size, kamre, location = **features**. Price = **label**. Table mein har row ek example, har column ek feature.',
+     '- Table mein features aur label pehchanna\n- `X` (features) aur `y` (label) alag karna\n- Dekhna ki ek feature pe atakna kyun galat hai'),
+('md', "## Step 1: Gharon ki table"),
+('code', """import pandas as pd
+from sklearn.linear_model import LinearRegression
+
+ghar = pd.DataFrame({
+    "size_sqft":  [600, 600, 900, 900, 1200, 1200, 750, 1000],
+    "kamre":      [1,   1,   2,   2,   3,    3,    2,   2],
+    "bandra":     [0,   1,   0,   1,   0,    1,    0,   1],   # 1 = Bandra, 0 = Virar
+    "price_lakh": [40,  400, 60,  420, 80,   440,  50,  430],
+})
+ghar"""),
+('md', "**Row** (leti hui) = ek ghar = ek example. **Column** (khada) = ek feature. Aakhri column `price_lakh` = **label**, jo model ko nikalna hai."),
+('md', "## Step 2: Features aur label alag kar"),
+('code', """X = ghar[["size_sqft", "kamre", "bandra"]]   # features: andar jaata hai
+y = ghar["price_lakh"]                         # label: bahar aana chahiye
+print("Features ka shape:", X.shape)   # (examples, features)
+print("Label ka shape:   ", y.shape)"""),
+('md', "## Step 3: Sirf size wala model (galti)"),
+('code', """sirf_size = LinearRegression().fit(ghar[["size_sqft"]], y)
+test = pd.DataFrame({"size_sqft": [600]})
+print("600 sq ft, sirf size dekh ke:", round(sirf_size.predict(test)[0]), "lakh  (Virar ho ya Bandra, same!)")"""),
+('md', "## Step 4: Saare features wala model"),
+('code', """sab = LinearRegression().fit(X, y)
+test = pd.DataFrame({"size_sqft": [600, 600], "kamre": [1, 1], "bandra": [0, 1]})
+for loc, p in zip(["Virar", "Bandra"], sab.predict(test)):
+    print(f"600 sq ft, {loc}: {round(p)} lakh")"""),
+('md', "Location feature daalte hi model ne farak pakad liya. **Ek feature pe mat reh, sahi features hi model ki jaan hain.**"),
+('md', """## Try karo 💪
+1. Ek naya feature bana: `sea_view` (0/1), table mein daal ke model dobara train kar.
+2. Shaadi ka biodata soch: features kya honge, label kya hoga? Ek chhoti table bana."""),
+('md', END[1].format('Features = input columns (X). Label = jawab (y). Ek row = ek example.', 'Train / Test Split')),
+])
+
+# ═══════════════════════════════ ML #7 ═══════════════════════════════
+build('ML07_Train_Test_Split', [
+head(7, 'Train / Test Split · paper leak mat kar',
+     'Lalit ne sawaal ratt liye, exam mein 100/100, interview mein fail. Model ke saath bhi yahi hota hai agar usi data pe test karo jis pe padhaya. Isliye data ke do hisse: **80% train, 20% test**. Jaise mummy pateele se ek chawal daba ke check karti hai.',
+     '- Data ko 80/20 mein todna\n- "Cheating" wala score (train pe test) vs asli score (test pe)\n- Test data ko tijori mein kyun rakhte hain'),
+('md', "## Step 1: Data: padhai ke ghante vs marks"),
+('code', """import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeRegressor
+from sklearn.metrics import mean_absolute_error
+
+np.random.seed(7)
+ghante = np.random.uniform(0, 10, 50).round(1)
+marks = (35 + 6 * ghante + np.random.normal(0, 6, 50)).clip(0, 100).round(0)
+df = pd.DataFrame({"ghante": ghante, "marks": marks})
+df.head()"""),
+('md', "## Step 2: 80/20 split\n`test_size=0.2` matlab 20% data alag, tijori mein."),
+('code', """X_train, X_test, y_train, y_test = train_test_split(df[["ghante"]], df["marks"], test_size=0.2, random_state=0)
+print("Training ke liye:", len(X_train), "students")
+print("Testing ke liye: ", len(X_test), "students (model ne inhe kabhi nahi dekha)")"""),
+('md', "## Step 3: Model ko sirf training data pe padha"),
+('code', """model = DecisionTreeRegressor(random_state=0)   # ye model ratta maarne mein ustaad hai
+model.fit(X_train, y_train)"""),
+('md', "## Step 4: Cheating score vs asli score"),
+('code', """galti_train = mean_absolute_error(y_train, model.predict(X_train))
+galti_test = mean_absolute_error(y_test, model.predict(X_test))
+print(f"Training data pe galti: {galti_train:.1f} marks  <- paper leak, ratta")
+print(f"Test data pe galti:     {galti_test:.1f} marks  <- asli exam")"""),
+('md', "Training pe galti bahut **kam** (usne ratt liya), test pe asli galti dikhi. Agar sirf training score dekhta toh lagta model topper hai. **Isliye test data pe kabhi train nahi karte, warna cheating ho jaayegi.**"),
+('md', """## Try karo 💪
+1. `test_size=0.3` kar ke dekh, numbers kitne badle?
+2. `DecisionTreeRegressor(max_depth=2)` laga, ratta kam hua? Training aur test galti dono dekh."""),
+('md', END[1].format('Data ke do hisse: train (padhai) + test (asli exam). Test data model ko pehle kabhi mat dikha.', 'Overfitting vs Underfitting')),
+])
+
+# ═══════════════════════════════ ML #8 ═══════════════════════════════
+build('ML08_Overfitting_vs_Underfitting', [
+head(8, 'Overfitting vs Underfitting · ratta vs so jaana',
+     'Lalit ne ratta maara: mock mein 100, board mein fail = **Overfitting**. Guddu saal bhar soya: dono mein fail = **Underfitting**. Concept samajh ke padhne wala dono jagah pass = **Generalization** (sweet spot).',
+     '- Teen model: bahut simple, sahi, bahut complex\n- Train vs test score dekh ke pehchanna kaun ratta maar raha hai\n- Graph pe teeno ko dekhna'),
+('md', "## Step 1: Data bana\nAsli pattern ek curve hai, upar se thoda noise."),
+('code', """import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import LinearRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.metrics import r2_score
+
+np.random.seed(3)
+x_train = np.sort(np.random.uniform(0, 1, 15))
+x_test = np.sort(np.random.uniform(0, 1, 15))
+asli = lambda x: np.sin(2 * np.pi * x)
+y_train = asli(x_train) + np.random.normal(0, 0.2, 15)
+y_test = asli(x_test) + np.random.normal(0, 0.2, 15)"""),
+('md', "## Step 2: Teen students (teen model)\n`degree` = model kitna complex hai.\n- degree 1: Guddu (seedhi line, kuch nahi seekha)\n- degree 4: samajhdaar student\n- degree 14: Lalit (har dot ratt liya)"),
+('code', """def train(degree):
+    m = make_pipeline(PolynomialFeatures(degree), LinearRegression())
+    m.fit(x_train.reshape(-1, 1), y_train)
+    return m
+
+students = {"Guddu (degree 1)": 1, "Samajhdaar (degree 4)": 4, "Lalit (degree 14)": 14}
+for name, d in students.items():
+    m = train(d)
+    tr = r2_score(y_train, m.predict(x_train.reshape(-1, 1)))
+    te = r2_score(y_test, m.predict(x_test.reshape(-1, 1)))
+    print(f"{name:22}  train score: {tr:6.2f}   test score: {te:8.2f}")"""),
+('md', "Score 1.0 = perfect, 0 = andha andaza, minus = andhe andaze se bhi bura. Lalit train pe 1.0, test pe bada minus (overfit). Guddu dono pe kharab (underfit). Samajhdaar dono pe achha (generalization)."),
+('md', "## Step 3: Graph pe dekh"),
+('code', """xs = np.linspace(0, 1, 300).reshape(-1, 1)
+fig, axes = plt.subplots(1, 3, figsize=(15, 4), sharey=True)
+for ax, (name, d) in zip(axes, students.items()):
+    ax.scatter(x_train, y_train, label="train", color="black")
+    ax.scatter(x_test, y_test, label="test", color="orange")
+    ax.plot(xs, train(d).predict(xs), color="red")
+    ax.set_ylim(-2, 2); ax.set_title(name); ax.legend()
+plt.show()"""),
+('md', """## Try karo 💪
+1. `students` mein degree 2 aur 8 bhi daal. Sweet spot kahan hai?
+2. Training points 15 se 100 kar (dono jagah). Lalit ka ratta kam hua?"""),
+('md', END[1].format('Train achha + test kharab = Overfitting. Dono kharab = Underfitting. Dono achhe = Generalization.', 'Bias-Variance Tradeoff')),
+])
+
+# ═══════════════════════════════ ML #9 ═══════════════════════════════
+build('ML09_Bias_Variance_Tradeoff', [
+head(9, 'Bias-Variance Tradeoff · bowler ki line aur length',
+     'Ek bowler har ball same jagah daalta hai, par stumps se door: **high bias** (consistently galat). Doosra stumps ke aas-paas, par kabhi wide kabhi bouncer: **high variance** (bikhra hua). Achha bowler dono kam rakhta hai.',
+     '- Bias aur variance ko cricket pitch pe dekhna\n- Model ko alag-alag data pe train karke variance dekhna\n- Tradeoff: simple model = zyada bias, complex model = zyada variance'),
+('md', "## Step 1: Do bowler, 20-20 ball\nTarget = stumps `(0, 0)`."),
+('code', """import numpy as np
+import matplotlib.pyplot as plt
+np.random.seed(9)
+
+bowler_bias = np.random.normal([1.5, 1.5], 0.15, (20, 2))   # tight, par galat jagah
+bowler_var = np.random.normal([0, 0], 0.9, (20, 2))        # stumps ke aas paas, par bikhra
+
+fig, axes = plt.subplots(1, 2, figsize=(10, 4.5))
+for ax, balls, title in [(axes[0], bowler_bias, "High BIAS: same galti baar baar"), (axes[1], bowler_var, "High VARIANCE: har ball alag")]:
+    ax.scatter(balls[:, 0], balls[:, 1], color="red")
+    ax.scatter([0], [0], s=300, marker="x", color="black", label="stumps")
+    ax.set_xlim(-3, 3); ax.set_ylim(-3, 3); ax.set_title(title); ax.legend()
+plt.show()"""),
+('md', "## Step 2: Ab model ki baat\nModel ko 5 baar **alag-alag data** pe train karte hain (jaise 5 alag match). Dekhte hain uski line kitni badalti hai."),
+('code', """from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import LinearRegression
+from sklearn.pipeline import make_pipeline
+
+asli = lambda x: np.sin(2 * np.pi * x)
+xs = np.linspace(0, 1, 200).reshape(-1, 1)
+
+def five_matches(degree):
+    lines = []
+    for match in range(5):
+        x = np.random.uniform(0, 1, 15)
+        y = asli(x) + np.random.normal(0, 0.25, 15)
+        m = make_pipeline(PolynomialFeatures(degree), LinearRegression()).fit(x.reshape(-1, 1), y)
+        lines.append(m.predict(xs))
+    return lines
+
+fig, axes = plt.subplots(1, 3, figsize=(15, 4), sharey=True)
+for ax, d, title in zip(axes, [1, 4, 12], ["degree 1: high bias", "degree 4: balance", "degree 12: high variance"]):
+    for line in five_matches(d):
+        ax.plot(xs, line, alpha=0.7)
+    ax.plot(xs, asli(xs), "k--", label="asli pattern")
+    ax.set_ylim(-2, 2); ax.set_title(title); ax.legend()
+plt.show()"""),
+('md', """- **degree 1:** paanchon lines ek jaisi (variance kam), par sab galat (bias zyada). Jaise pehla bowler.
+- **degree 12:** har match mein line alag nachti hai (variance zyada). Jaise doosra bowler.
+- **degree 4:** lines asli pattern ke paas aur aapas mein milti-julti. Sweet spot.
+
+**Tradeoff:** model simple karega toh bias badhega, complex karega toh variance. Beech ka balance dhoondhna hai."""),
+('md', """## Try karo 💪
+1. `[1, 4, 12]` ki jagah `[2, 6, 9]` laga ke dekh.
+2. `five_matches` mein 15 ki jagah 100 points daal. Variance pe kya asar hua?"""),
+('md', END[1].format('Bias = consistently galat (bahut simple). Variance = har baar alag (bahut complex). Dono ka balance = achha model.', 'The ML Workflow')),
+])
+
+# ═══════════════════════════════ ML #10 ═══════════════════════════════
+build('ML10_ML_Workflow_Chai_Tapri', [
+head(10, 'The ML Workflow · Bhai ki chai tapri',
+     'Model banana sirf 10%, baaki 90% mehnat. Bhai ki tapri pe sawaal: *kal kitne cup bikenge?* Problem → Data → Cleaning → Features → Train → Evaluate → Deploy → Monitor.',
+     '- Poore 8 steps, ek hi example pe, chhote-chhote code mein\n- Bimla aunty ki diary wala ganda data saaf karna\n- Naya café khulne pe model ka bigadna (drift)'),
+('md', "## Step 1 · PROBLEM\nRoz doodh ya toh bach ke phat jaata hai, ya khatam. **Sawaal: kal kitne cup bikenge?** (jawab ek number hai, toh ye Regression hai)"),
+('code', """import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error
+np.random.seed(10)"""),
+('md', "## Step 2 · DATA\nTeen mahine (90 din) ka hisaab."),
+('code', """din = np.arange(90)
+df = pd.DataFrame({
+    "din": din,
+    "baarish": (np.random.rand(90) < 0.15).astype(int),     # 1 = baarish hui
+    "sunday": (din % 7 == 6).astype(int),
+    "thand": (din < 30).astype(int),                        # pehla mahina thand
+    "match": (np.random.rand(90) < 0.08).astype(int),       # India ka match
+})
+df["cups"] = (35 + 35 * df.baarish + 15 * df.sunday + 10 * df.thand + 20 * df.match + np.random.normal(0, 4, 90)).round()
+df.head()"""),
+('md', "Ab Bimla aunty ki diary wali galtiyan: kisi din `500` likh diya (Chintu ne zero extra laga diya) aur kuch din khaali chhod diye."),
+('code', """df.loc[47, "cups"] = 500
+df.loc[[22, 23, 61], "cups"] = np.nan
+df["cups"].plot(title="Ganda data: 500 ka spike aur khaali din"); plt.show()"""),
+('md', "## Step 3 · CLEANING\nKachra saaf kar, warna model bhi bakchod banega."),
+('code', """print("Khaali din:", df.cups.isna().sum())
+df.loc[df.cups > 200, "cups"] = np.nan        # 500 jaisa impossible number hata
+df["cups"] = df["cups"].interpolate()         # khaali din ko aas-paas ke din se bhar
+df["cups"].plot(title="Saaf data", color="green"); plt.show()"""),
+('md', "## Step 4 · FEATURES\nSirf wahi cheezein jo sach mein bikri badhaati hain. Lalit ki *chappal ka colour* nahi!"),
+('code', """features = ["baarish", "sunday", "thand", "match"]
+X = df[features]
+y = df["cups"]"""),
+('md', "## Step 5 · TRAIN\nPehle 76 din pe padhai. Aakhri 14 din chhupa ke rakhe (test)."),
+('code', """X_train, y_train = X[:76], y[:76]
+X_test, y_test = X[76:], y[76:]
+
+model = LinearRegression().fit(X_train, y_train)
+for f, c in zip(features, model.coef_):
+    print(f"{f:8}: +{c:.0f} cup")"""),
+('md', "Model ne khud seekha: baarish mein lagbhag +35 cup (double!), Sunday aur India match pe bhi extra cup."),
+('md', "## Step 6 · EVALUATE\nChhupe hue 14 din pe model se poochh, asli bikri se mila."),
+('code', """pred = model.predict(X_test)
+print("Average galti:", round(mean_absolute_error(y_test, pred), 1), "cup")
+plt.plot(y_test.values, label="asli bikri", marker="o")
+plt.plot(pred, label="model ka andaza", linestyle="--")
+plt.legend(); plt.title("Test: aakhri 14 din"); plt.show()"""),
+('md', "## Step 7 · DEPLOY\nAb roz subah ek function chala, wo bata dega kitna doodh laana hai (1 cup ≈ 150 ml doodh)."),
+('code', """def kal_ka_hisaab(baarish, sunday, thand=0, match=0):
+    kal = pd.DataFrame([[baarish, sunday, thand, match]], columns=features)
+    cups = int(model.predict(kal)[0])
+    print(f"☕ Kal: {cups} cup  ·  🥛 {cups * 0.15:.1f} litre doodh")
+
+kal_ka_hisaab(baarish=1, sunday=0)
+kal_ka_hisaab(baarish=0, sunday=1)"""),
+('md', "## Step 8 · MONITOR\nSaamne naya café khul gaya. Model ko pata nahi, wo purana pattern hi bolta rahega."),
+('code', """naye_din = pd.DataFrame({"baarish": np.zeros(20, int), "sunday": [1 if i % 7 == 6 else 0 for i in range(20)], "thand": 0, "match": 0})
+asli = model.predict(naye_din) + np.random.normal(0, 3, 20) - np.where(np.arange(20) >= 8, 18, 0)   # din 8 se café ne 18 cup kha liye
+andaza = model.predict(naye_din)
+
+plt.plot(andaza, "--", label="model ka andaza")
+plt.plot(asli, label="asli bikri")
+plt.axvline(8, color="purple", linestyle=":", label="café khula")
+plt.legend(); plt.title("DRIFT: model purana ho gaya"); plt.show()
+
+galti = np.abs(asli - andaza)
+print("Café se pehle galti:", galti[:8].mean().round(1), " | baad mein:", galti[8:].mean().round(1))"""),
+('md', "Galti achanak badh gayi = **drift**. Ab naya data jod ke model **phir se train** kar. Ye loop chalta rehta hai: Data → Deploy → Monitor → phir Data."),
+('md', """## Try karo 💪
+1. Step 2 mein ek naya feature `chhutti` (holiday) bana aur Step 4 mein jod.
+2. Step 8 ke baad, café wale din ka data `df` mein jod ke model dobara train kar."""),
+('md', END[1].format('ML Workflow: Problem → Data → Cleaning → Features → Train → Evaluate → Deploy → Monitor, aur phir se.', 'Linear Regression')),
+])
+print('built', len(list(OUT.glob('*.ipynb'))), 'notebooks in', OUT)

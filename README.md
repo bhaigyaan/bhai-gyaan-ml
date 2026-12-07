@@ -1,0 +1,43 @@
+# Bhai Gyaan ☕ · Machine Learning (beginner notebooks)
+
+Instagram pe chal rahi **Bhai Gyaan ML series** ke har reel ka code, ek-ek notebook mein.
+Reel mein jo example tha (spam filter, Bandra vs Virar, Lalit ka ratta, chai tapri...), notebook mein wahi example, chhote-chhote steps mein.
+
+- **Level:** bilkul beginner. Sirf thoda Python aata ho toh kaafi hai.
+- **Data:** notebook ke andar hi. Kuch download nahi karna.
+- **Bhasha:** Hinglish explanation, simple code, har notebook ke end mein "Try karo" exercises.
+
+## Episodes
+
+| # | Topic | Example | Notebook |
+|---|---|---|---|
+| 1 | What is Machine Learning? | Spam filter, "L0ttery" wala trick | [ML01](notebooks/ML01_What_is_ML_Spam_Filter.ipynb) |
+| 2 | AI vs ML vs Deep Learning | Netflix: Korean drama pasand aayega? | [ML02](notebooks/ML02_AI_vs_ML_vs_DL.ipynb) |
+| 3 | Supervised Learning | Ghar ka daam (regression) + spam (classification) | [ML03](notebooks/ML03_Supervised_Learning.ipynb) |
+| 4 | Unsupervised Learning | Supermarket ke customer groups (K-Means) | [ML04](notebooks/ML04_Unsupervised_Customer_Groups.ipynb) |
+| 5 | Reinforcement Learning | Gaadi khud ghar pahunchna seekhti hai (Q-learning) | [ML05](notebooks/ML05_Reinforcement_Learning_Car.ipynb) |
+| 6 | Data, Features aur Labels | Bandra vs Virar, same size alag daam | [ML06](notebooks/ML06_Data_Features_Labels.ipynb) |
+| 7 | Train / Test Split | Lalit ka 100/100 aur interview fail | [ML07](notebooks/ML07_Train_Test_Split.ipynb) |
+| 8 | Overfitting vs Underfitting | Ratta (Lalit) vs so jaana (Guddu) | [ML08](notebooks/ML08_Overfitting_vs_Underfitting.ipynb) |
+| 9 | Bias-Variance Tradeoff | Bowler ki line aur length | [ML09](notebooks/ML09_Bias_Variance_Tradeoff.ipynb) |
+| 10 | The ML Workflow | Bhai ki chai tapri: kal kitne cup bikenge? | [ML10](notebooks/ML10_ML_Workflow_Chai_Tapri.ipynb) |
+
+Naye episode aate rahenge. Kal: **Linear Regression**.
+
+## Kaise chalayein
+
+**Sabse aasaan (Google Colab, kuch install nahi):**
+1. Upar table mein notebook pe click kar.
+2. GitHub pe khulne ke baad URL mein `github.com` ko `githubtocolab.com` kar de, Enter daba.
+3. Colab mein `Runtime → Run all`.
+
+**Apne computer pe:**
+```bash
+pip install -r requirements.txt
+jupyter notebook
+```
+
+## Reels
+Instagram: [@bhadwagyani](https://www.instagram.com/bhadwagyani/)
+
+Code samajh nahi aaya? Reel pe comment kar, Bhai samjha dega.
