@@ -1,4 +1,4 @@
-"""Bhai Gyaan ML: beginner notebooks, one per reel (ML #1 to ML #10).
+"""Bhai Gyaan ML: beginner notebooks, one per reel (ML #1 to ML #11).
 Style: very small steps, tiny data you can read, Hinglish explanations, simple code, "Try karo" at the end.
 Run:  python build_beginner_notebooks.py <repo_dir>      (writes <repo_dir>/notebooks/*.ipynb)
 """
@@ -540,5 +540,89 @@ print("Café se pehle galti:", galti[:8].mean().round(1), " | baad mein:", galti
 1. Step 2 mein ek naya feature `chhutti` (holiday) bana aur Step 4 mein jod.
 2. Step 8 ke baad, café wale din ka data `df` mein jod ke model dobara train kar."""),
 ('md', END[1].format('ML Workflow: Problem → Data → Cleaning → Features → Train → Evaluate → Deploy → Monitor, aur phir se.', 'Linear Regression')),
+])
+# ═══════════════════════════════ ML #11 ═══════════════════════════════
+build('ML11_Linear_Regression_Ghar_ka_Daam', [
+head(11, 'Linear Regression · Ghar ka size vs daam',
+     'Graph paper pe har ghar ek dot. Dots ke beech ek seedhi line: **y = m x + c**. m = slope (har 100 sq ft pe daam kitna badhta hai), c = intercept (zero size pe bhi broker ka 10 lakh). Line aur asli daam ka farak = error, errors ka square karke average = MSE, aur m, c ko thoda thoda hila ke MSE kam karna = gradient descent.',
+     '- Ghar ke data ko graph pe dots banana\n- Haath se line banana (m = 8, c = 10) aur 700 sq ft ka daam nikaalna\n- Error aur MSE khud calculate karna\n- Gradient descent khud likhna: m aur c ko thoda thoda hilana\n- sklearn se same jawab, aur seedhi line ki limit (bungalow)'),
+('md', "## Step 1: Tools import kar"),
+('code', """import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression"""),
+('md', "## Step 2: Ghar ka data\n8 ghar. `size` square feet mein, `daam` lakh mein. Reel wale graph paper ke wahi dots."),
+('code', """size = np.array([400, 500, 600, 700, 800, 900, 1000, 1200])   # sq ft
+daam = np.array([36, 50, 64, 60, 80, 78, 96, 100])             # lakh
+
+plt.scatter(size, daam, s=80, color="black")
+plt.xlabel("Size (sq ft)"); plt.ylabel("Daam (lakh)")
+plt.title("Har ghar ek dot"); plt.grid(True); plt.show()"""),
+('md', "Dekh: ghar jitna bada, daam utna upar. Dots lagbhag ek seedhi line mein hain."),
+('md', "## Step 3: Seedhi line, y = m x + c\nAasaani ke liye `x` = size / 100 (yaani kitne dabbe, 1 dabba = 100 sq ft).\n- **m (slope):** har 100 sq ft pe daam kitna badhta hai. Hum lete hain **8 lakh**.\n- **c (intercept):** size zero ho tab bhi daam. Hum lete hain **10 lakh** (broker ka katt 😄)."),
+('code', """x = size / 100          # dabbe
+m, c = 8, 10
+
+def line(x, m, c):
+    return m * x + c
+
+plt.scatter(size, daam, s=80, color="black", label="asli ghar")
+xs = np.linspace(0, 13, 50)
+plt.plot(xs * 100, line(xs, m, c), color="orange", linewidth=3, label="y = 8x + 10")
+plt.xlabel("Size (sq ft)"); plt.ylabel("Daam (lakh)"); plt.legend(); plt.grid(True); plt.show()"""),
+('md', "## Step 4: 700 sq ft ka ghar kitne ka?\n7 dabbe × 8 = 56, plus 10 = **66 lakh**."),
+('code', """print("700 sq ft ka andaza:", line(7, m, c), "lakh")"""),
+('md', "## Step 5: Error\nAsli daam line pe nahi baithta. **Error = asli daam − line ka daam.**"),
+('code', """andaza = line(x, m, c)
+error = daam - andaza
+for s, a, p, e in zip(size, daam, andaza, error):
+    print(f"{s:5} sq ft | asli {a:4} | line {p:5.0f} | error {e:+.0f}")"""),
+('md', "Kuch error plus hain, kuch minus. Seedha jod diya toh +6 aur −6 cancel ho jaayenge, aur lagega line perfect hai. Isliye **square** karte hain (sab plus ho jaata hai), phir **average**. Yahi **MSE (Mean Squared Error)**."),
+('code', """def mse(m, c):
+    return np.mean((daam - line(x, m, c)) ** 2)
+
+print("Achhi line  (m=8, c=10) ka MSE:", round(mse(8, 10), 1))
+print("Buri line   (m=3, c=45) ka MSE:", round(mse(3, 45), 1))"""),
+('md', "MSE jitna kam, line utni sahi. Ab sawaal: **best m aur c kaise milega?**"),
+('md', "## Step 6: Gradient descent, khud likh ke\nModel random line se shuru karta hai, phir har step pe m aur c ko **thoda thoda** us taraf hilata hai jahan MSE kam ho. Har step = ek jhatka."),
+('code', """m, c = 3.0, 45.0        # random shuruaat
+lr = 0.01               # har jhatke ka size (learning rate)
+history = []
+
+for step in range(20001):
+    galti = line(x, m, c) - daam
+    dm = 2 * np.mean(galti * x)     # MSE kis taraf badhta hai, m ke hisaab se
+    dc = 2 * np.mean(galti)         # aur c ke hisaab se
+    m -= lr * dm                    # ulti taraf chal, neeche ki taraf
+    c -= lr * dc
+    history.append(mse(m, c))
+    if step in (0, 10, 100, 1000, 5000, 20000):
+        print(f"step {step:5}: m = {m:5.2f}, c = {c:5.2f}, MSE = {mse(m, c):6.1f}")"""),
+('code', """plt.plot(history)
+plt.yscale("log"); plt.xlabel("step (jhatka)"); plt.ylabel("MSE")
+plt.title("Har jhatke pe MSE neeche"); plt.grid(True); plt.show()"""),
+('md', "## Step 7: sklearn se check\nYahi kaam `LinearRegression` ek line mein karta hai."),
+('code', """model = LinearRegression().fit(x.reshape(-1, 1), daam)
+print("sklearn:   m =", round(model.coef_[0], 2), " c =", round(model.intercept_, 2))
+print("humara GD: m =", round(m, 2), " c =", round(c, 2))
+print("700 sq ft ka daam:", round(model.predict([[7]])[0], 1), "lakh")"""),
+('md', "Dono ka jawab almost same. Matlab humne gradient descent sahi likha. 🎉"),
+('md', "## Step 8: Seedhi line ki limit\nBade bungalow ka daam seedha nahi, **rocket** ki tarah badhta hai. Seedhi line wahan fail."),
+('code', """big_size = np.array([2000, 2600, 3400])
+big_daam = np.array([210, 300, 450])
+
+xs = np.linspace(0, 36, 100)
+plt.scatter(size, daam, color="black", label="normal ghar")
+plt.scatter(big_size, big_daam, color="crimson", s=100, label="bungalow")
+plt.plot(xs * 100, model.predict(xs.reshape(-1, 1)), color="orange", linewidth=3, label="seedhi line")
+plt.xlabel("Size (sq ft)"); plt.ylabel("Daam (lakh)"); plt.legend(); plt.grid(True); plt.show()
+
+for s, a in zip(big_size, big_daam):
+    print(f"{s} sq ft: asli {a} lakh, line bolti {model.predict([[s / 100]])[0]:.0f} lakh")"""),
+('md', "Line bungalow ka daam bahut kam batati hai. Jab data mod leta hai, toh seedhi line kaafi nahi. (Iska ilaaj aage ke episodes mein.)"),
+('md', """## Try karo 💪
+1. Step 6 mein `lr = 0.02` aur `lr = 0.001` karke dekh. Kya hota hai?
+2. Ek naya ghar jod: 1100 sq ft, 95 lakh. Phir se model train kar, m aur c kitna badla?
+3. Step 5 mein MSE ki jagah errors ka seedha average nikaal. Kyun bekaar hai?"""),
+('md', END[1].format('y = m x + c. m = slope, c = intercept. Error ka square ka average = MSE. Gradient descent = m aur c ko thoda thoda hila ke MSE kam karna.', 'Cost Function')),
 ])
 print('built', len(list(OUT.glob('*.ipynb'))), 'notebooks in', OUT)

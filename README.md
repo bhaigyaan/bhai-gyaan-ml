@@ -21,8 +21,9 @@ Reel mein jo example tha (spam filter, Bandra vs Virar, Lalit ka ratta, chai tap
 | 8 | Overfitting vs Underfitting | Ratta (Lalit) vs so jaana (Guddu) | [ML08](notebooks/ML08_Overfitting_vs_Underfitting.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaigyaan/bhai-gyaan-ml/blob/main/notebooks/ML08_Overfitting_vs_Underfitting.ipynb) |
 | 9 | Bias-Variance Tradeoff | Bowler ki line aur length | [ML09](notebooks/ML09_Bias_Variance_Tradeoff.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaigyaan/bhai-gyaan-ml/blob/main/notebooks/ML09_Bias_Variance_Tradeoff.ipynb) |
 | 10 | The ML Workflow | Bhai ki chai tapri: kal kitne cup bikenge? | [ML10](notebooks/ML10_ML_Workflow_Chai_Tapri.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaigyaan/bhai-gyaan-ml/blob/main/notebooks/ML10_ML_Workflow_Chai_Tapri.ipynb) |
+| 11 | Linear Regression | Ghar ka size vs daam, y = mx + c, MSE, gradient descent | [ML11](notebooks/ML11_Linear_Regression_Ghar_ka_Daam.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaigyaan/bhai-gyaan-ml/blob/main/notebooks/ML11_Linear_Regression_Ghar_ka_Daam.ipynb) |
 
-Naye episode aate rahenge. Kal: **Linear Regression**.
+Naye episode aate rahenge. Kal: **Cost Function**.
 
 ## Kaise chalayein
 
