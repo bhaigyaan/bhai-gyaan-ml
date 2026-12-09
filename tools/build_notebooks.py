@@ -1,4 +1,4 @@
-"""Bhai Gyaan ML: beginner notebooks, one per reel (ML #1 to ML #11).
+"""Bhai Gyaan ML: beginner notebooks, one per reel (ML #1 to ML #12).
 Style: very small steps, tiny data you can read, Hinglish explanations, simple code, "Try karo" at the end.
 Run:  python build_beginner_notebooks.py <repo_dir>      (writes <repo_dir>/notebooks/*.ipynb)
 """
@@ -624,5 +624,86 @@ for s, a in zip(big_size, big_daam):
 2. Ek naya ghar jod: 1100 sq ft, 95 lakh. Phir se model train kar, m aur c kitna badla?
 3. Step 5 mein MSE ki jagah errors ka seedha average nikaal. Kyun bekaar hai?"""),
 ('md', END[1].format('y = m x + c. m = slope, c = intercept. Error ka square ka average = MSE. Gradient descent = m aur c ko thoda thoda hila ke MSE kam karna.', 'Cost Function')),
+])
+# ═══════════════════════════════ ML #12 ═══════════════════════════════
+build('ML12_Cost_Function_MSE_Galti_ki_Saza', [
+head(12, 'Cost Function / MSE · Galti ki saza ka number',
+     'Model ghar ka daam guess karta hai (seedhi line). **Residual = asli daam − guess.** Errors seedha jodo toh +3 aur −3 cancel, total 0, model bolega "main perfect hoon" (jhooth). Isliye har error ka **square**: 3 ka error = 9 ka dabba, 10 ka error = 100 ka dabba. Saare dabbon ka average = **MSE = avg(error²)**. Model ka ek hi kaam: MSE kam karna.',
+     '- Residual (error) khud nikaalna\n- Dekhna ki seedha jodna kyun dhoka deta hai\n- Square karke error ko graph pe dabba banana\n- MSE ka function khud likhna aur lines compare karna\n- Cost curve dekhna: MSE ka sabse neecha point = best line'),
+('md', "## Step 1: Tools import kar"),
+('code', """import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle"""),
+('md', "## Step 2: Ghar ka data aur model ka guess\n6 ghar. `size` square feet mein, `daam` lakh mein (reel wale graph ke wahi dots).\nModel ka guess ek seedhi line hai: **daam = 2 + size / 50**."),
+('code', """size = np.array([200, 350, 500, 600, 700, 800])   # sq ft
+daam = np.array([9, 6, 13, 13, 18, 8])             # lakh (asli)
+
+def guess(size, m=1, c=2):
+    return m * size / 50 + c                       # model ka andaza
+
+xs = np.linspace(0, 1000, 50)
+plt.scatter(size, daam, s=90, color="black", label="asli ghar")
+plt.plot(xs, guess(xs), color="orange", linewidth=3, label="model ka guess")
+plt.xlabel("Size (sq ft)"); plt.ylabel("Daam (lakh)"); plt.legend(); plt.grid(True); plt.show()"""),
+('md', "## Step 3: Residual (error)\n**Residual = asli daam − guess.** Dot line ke upar ho toh plus, neeche ho toh minus."),
+('code', """residual = daam - guess(size)
+for s, a, g, r in zip(size, daam, guess(size), residual):
+    print(f"{s:4} sq ft | asli {a:3} | guess {g:4.0f} | residual {r:+.0f} lakh")"""),
+('md', "## Step 4: Seedha jod ke dekh 🤡\nPehle do ghar: +3 aur −3."),
+('code', """print("Pehle do ghar ka total:", residual[0] + residual[1])"""),
+('md', "Total 0! Lagta hai model perfect hai, par dono ghar pe 3-3 lakh ki galti hai. Aur dekh, ek **bilkul bekaar flat line** (sab ghar ka ek hi daam) ka total bhi 0 aata hai:"),
+('code', """flat = np.full(len(daam), daam.mean())     # har ghar ka ek hi daam: average
+print("Flat line ka guess:", round(daam.mean(), 2), "lakh har ghar ka")
+print("Flat line ke residuals ka total:", round(np.sum(daam - flat), 6))"""),
+('md', "Minus waale plus waalon ko cancel kar dete hain. Isliye seedha jodna **dhoka** hai."),
+('md', "## Step 5: Square kar\nSquare hamesha plus hota hai: (+3)² = 9, (−3)² = 9. Aur bada error **bahut** bada ho jaata hai: 10² = 100."),
+('code', """for r in residual:
+    print(f"error {r:+.0f}  →  square {r**2:.0f}")"""),
+('md', "Graph pe har square ek asli **dabba** hai (1 dabba = 1 lakh × 1 lakh ka box). Dekh 100 wala dabba kitna bada hai:"),
+('code', """fig, ax = plt.subplots(figsize=(6, 6))
+ax.plot(xs, guess(xs), color="orange", linewidth=3)
+for s, a, r in zip(size, daam, residual):
+    side = abs(r)
+    bottom = min(a, a - r)
+    left = s if s / 50 + side <= 20 else s - side * 50
+    ax.add_patch(Rectangle((left, bottom), side * 50, side, color="crimson", alpha=0.35))
+ax.scatter(size, daam, s=90, color="black", zorder=3)
+ax.set_xlim(0, 1000); ax.set_ylim(0, 20)
+ax.set_aspect(50)                  # 50 sq ft = 1 lakh, taaki dabbe square dikhein
+ax.set_xlabel("Size (sq ft)"); ax.set_ylabel("Daam (lakh)"); ax.set_title("Har error ka dabba"); ax.grid(True); plt.show()"""),
+('md', "## Step 6: MSE = average of error²\nSaare dabbon ka average. Yahi **cost function** hai: model ki galti ki saza ka ek number."),
+('code', """def mse(m, c):
+    error = daam - guess(size, m, c)
+    return np.mean(error ** 2)
+
+print("Squares:", (residual ** 2).astype(int))
+print("MSE = (9+9+1+1+4+100) / 6 =", round(mse(1, 2), 2))"""),
+('md', "## Step 7: Lines compare kar\nMSE jitna kam, line utni achhi. Teen lines dekh:"),
+('code', """lines = {"tedhi buri line (m=-0.35, c=15)": (-0.35, 15),
+         "model ka guess  (m=1, c=2)":       (1, 2)}
+m_best, c_best = np.polyfit(size / 50, daam, 1)      # best line (least squares)
+lines[f"best line (m={m_best:.2f}, c={c_best:.2f})"] = (m_best, c_best)
+
+for name, (m, c) in lines.items():
+    print(f"{name:38} MSE = {mse(m, c):6.2f}")
+    plt.plot(xs, guess(xs, m, c), linewidth=3, label=name)
+plt.scatter(size, daam, s=90, color="black")
+plt.xlabel("Size (sq ft)"); plt.ylabel("Daam (lakh)"); plt.legend(fontsize=8); plt.grid(True); plt.show()"""),
+('md', "## Step 8: Cost curve\nc ko best pe rakh ke, m ko hila ke MSE dekh. Ek **katori (bowl)** banti hai. Sabse neecha point = best m."),
+('code', """ms = np.linspace(-1, 2, 100)
+costs = [mse(m, c_best) for m in ms]
+plt.plot(ms, costs, linewidth=3)
+plt.scatter([m_best], [mse(m_best, c_best)], color="crimson", s=120, zorder=3, label="sabse kam MSE")
+plt.xlabel("m (slope)"); plt.ylabel("MSE (cost)"); plt.title("Cost curve: neeche jaana hai"); plt.legend(); plt.grid(True); plt.show()"""),
+('md', "Is katori mein neeche kaise utrein, kis taraf aur kitna? Wahi **Gradient Descent** hai (agla episode)."),
+('md', "## Step 9: sklearn se check"),
+('code', """from sklearn.metrics import mean_squared_error
+print("Humara MSE: ", round(mse(1, 2), 2))
+print("sklearn MSE:", round(mean_squared_error(daam, guess(size)), 2))"""),
+('md', """## Try karo 💪
+1. Step 6 mein square ki jagah `abs(error)` ka average nikaal (MAE). 10 lakh wala ghar ab kitna farak daalta hai?
+2. 800 sq ft wale ghar ka daam 8 se 18 kar de. MSE kitna gira?
+3. Step 8 mein m ki jagah c ko hila ke cost curve bana."""),
+('md', END[1].format('Residual = asli − guess. Seedha jodo toh plus-minus cancel, isliye square. MSE = avg(error²) = cost function. Bada error, badi saza. Model ka kaam: MSE kam karna.', 'Gradient Descent')),
 ])
 print('built', len(list(OUT.glob('*.ipynb'))), 'notebooks in', OUT)
