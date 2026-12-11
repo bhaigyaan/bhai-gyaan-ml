@@ -23,8 +23,9 @@ Reel mein jo example tha (spam filter, Bandra vs Virar, Lalit ka ratta, chai tap
 | 10 | The ML Workflow | Bhai ki chai tapri: kal kitne cup bikenge? | [ML10](notebooks/ML10_ML_Workflow_Chai_Tapri.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaigyaan/bhai-gyaan-ml/blob/main/notebooks/ML10_ML_Workflow_Chai_Tapri.ipynb) |
 | 11 | Linear Regression | Ghar ka size vs daam, y = mx + c, MSE, gradient descent | [ML11](notebooks/ML11_Linear_Regression_Ghar_ka_Daam.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaigyaan/bhai-gyaan-ml/blob/main/notebooks/ML11_Linear_Regression_Ghar_ka_Daam.ipynb) |
 | 12 | Cost Function / MSE | Residual, error ka square kyun, MSE = avg(error²), cost curve | [ML12](notebooks/ML12_Cost_Function_MSE_Galti_ki_Saza.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaigyaan/bhai-gyaan-ml/blob/main/notebooks/ML12_Cost_Function_MSE_Galti_ki_Saza.ipynb) |
+| 13 | Gradient Descent | Slope dekh ke neeche kadam, w = w − lr × gradient, m aur c update, lr bada = ghaati ke paar | [ML13](notebooks/ML13_Gradient_Descent_Pahaad_se_Neeche.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaigyaan/bhai-gyaan-ml/blob/main/notebooks/ML13_Gradient_Descent_Pahaad_se_Neeche.ipynb) |
 
-Naye episode aate rahenge. Kal: **Gradient Descent**.
+Naye episode aate rahenge. Kal: **Learning Rate**.
 
 ## Kaise chalayein
 

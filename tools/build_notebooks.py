@@ -1,4 +1,4 @@
-"""Bhai Gyaan ML: beginner notebooks, one per reel (ML #1 to ML #12).
+"""Bhai Gyaan ML: beginner notebooks, one per reel (ML #1 to ML #13).
 Style: very small steps, tiny data you can read, Hinglish explanations, simple code, "Try karo" at the end.
 Run:  python build_beginner_notebooks.py <repo_dir>      (writes <repo_dir>/notebooks/*.ipynb)
 """
@@ -705,5 +705,93 @@ print("sklearn MSE:", round(mean_squared_error(daam, guess(size)), 2))"""),
 2. 800 sq ft wale ghar ka daam 8 se 18 kar de. MSE kitna gira?
 3. Step 8 mein m ki jagah c ko hila ke cost curve bana."""),
 ('md', END[1].format('Residual = asli − guess. Seedha jodo toh plus-minus cancel, isliye square. MSE = avg(error²) = cost function. Bada error, badi saza. Model ka kaam: MSE kam karna.', 'Gradient Descent')),
+])
+# ═══════════════════════════════ ML #13 ═══════════════════════════════
+build('ML13_Gradient_Descent_Pahaad_se_Neeche', [
+head(13, 'Gradient Descent · Andhere mein pahaad se neeche',
+     'Raat hai, pahaad ki choti pe phase ho, kuch dikhta nahi. Pair se zameen chhoo ke dekh: jidhar zameen **neeche** jaa rahi, udhar **ek kadam**. Phir dekh, phir kadam. Yahi **gradient descent** hai. ML mein pahaad = **error (MSE)**, ghaati = sabse kam error. Gradient (slope) upar ki taraf ishaara karta hai, isliye hum **ulta** chalte hain: **w = w − lr × gradient**.',
+     '- Ek chhote se pahaad (curve) pe gradient descent khud chalana\n- Dekhna ki kadam neeche jaate jaate chhote kyun hote hain\n- lr (kadam ka size) bada rakha toh ghaati ke paar kyun girte hain\n- Ghar ke daam wale data pe m aur c dono ko har step pe update karna\n- Line ko dots ke paas aate dekhna, aur sklearn se match karna'),
+('md', "## Step 1: Tools import kar"),
+('code', """import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression"""),
+('md', "## Step 2: Ek simple pahaad\nError ka curve: **error = w²**. Sabse neeche point w = 0 pe hai (ghaati)."),
+('code', """def error(w):
+    return w ** 2
+
+def gradient(w):          # slope = 2w
+    return 2 * w
+
+ws = np.linspace(-4, 4, 100)
+plt.plot(ws, error(ws), linewidth=3, color="goldenrod")
+plt.xlabel("w (m ya c)"); plt.ylabel("error"); plt.title("Error ki ghaati"); plt.grid(True); plt.show()"""),
+('md', "## Step 3: Slope dekh\nw = 3 pe slope **+6** (plus) hai, matlab right side error **badhta** hai (upar). w = −3 pe slope **−6**, left side upar.\nGradient hamesha **upar** ki taraf ishaara karta hai, isliye hum **minus** lagake ulta chalte hain."),
+('code', """for w in [-3, -1, 0, 1, 3]:
+    print(f"w = {w:+}  slope = {gradient(w):+}")"""),
+('md', "## Step 4: Gradient descent, haath se\nFormula: **w = w − lr × gradient**. Shuru w = −3.5 se, lr = 0.2."),
+('code', """w, lr = -3.5, 0.2
+path = [w]
+for step in range(10):
+    w = w - lr * gradient(w)
+    path.append(w)
+    print(f"step {step + 1:2}: w = {w:+.3f}   error = {error(w):.4f}")"""),
+('md', "Pehla kadam bada, phir chhota, phir aur chhota. Kyunki neeche **dhalaan kam** hoti jaati hai, toh gradient chhota, toh kadam chhota."),
+('code', """path = np.array(path)
+plt.plot(ws, error(ws), linewidth=3, color="goldenrod")
+plt.plot(path, error(path), "o-", color="crimson", label="kadam")
+plt.xlabel("w"); plt.ylabel("error"); plt.legend(); plt.grid(True); plt.show()"""),
+('md', "## Step 5: Kadam bada rakha toh? 🍑\nlr = 1.05 rakh ke dekh. Har kadam ghaati ke **paar** chala jaata hai."),
+('code', """def chalo(lr, w=-3.5, steps=8):
+    path = [w]
+    for _ in range(steps):
+        w = w - lr * gradient(w)
+        path.append(w)
+    return np.array(path)
+
+for lr in [0.05, 0.2, 1.05]:
+    p = chalo(lr)
+    plt.plot(p, error(p), "o-", label=f"lr = {lr}")
+    print(f"lr = {lr}: aakhri w = {p[-1]:+.2f}")
+plt.plot(ws, error(ws), color="goldenrod", linewidth=3)
+plt.ylim(0, 30); plt.legend(); plt.grid(True); plt.show()"""),
+('md', "lr chhota: bahut dheere. lr theek: jaldi ghaati mein. lr bahut bada: ghaati ke paar, seedha gaand ke bal. (Iski poori kahani: **Learning Rate**, agla episode.)"),
+('md', "## Step 6: Asli kaam, ghar ka daam\nWahi 6 ghar. Line: **daam = m × size + c** (size 100 sq ft units mein). Ab do knob hain: m aur c."),
+('code', """size = np.array([2, 3.5, 5, 6, 7, 8])          # 100 sq ft units
+daam = np.array([9, 6, 13, 13, 18, 8])         # lakh
+
+def mse(m, c):
+    return np.mean((daam - (m * size + c)) ** 2)
+
+def grads(m, c):
+    err = (m * size + c) - daam
+    return 2 * np.mean(err * size), 2 * np.mean(err)   # dMSE/dm, dMSE/dc"""),
+('md', "## Step 7: Har kadam pe m aur c dono update"),
+('code', """m, c, lr = -0.5, 16.0, 0.01
+history = []
+for step in range(3000):
+    gm, gc = grads(m, c)
+    m = m - lr * gm
+    c = c - lr * gc
+    history.append(mse(m, c))
+    if step in [0, 1, 2, 10, 100, 1000, 2999]:
+        print(f"step {step + 1:4}: m = {m:.3f}  c = {c:.3f}  MSE = {mse(m, c):.3f}")"""),
+('code', """plt.plot(history)
+plt.yscale("log"); plt.xlabel("step"); plt.ylabel("MSE"); plt.title("Har kadam pe error neeche"); plt.grid(True); plt.show()"""),
+('md', "## Step 8: Line dots ke paas aati hai"),
+('code', """xs = np.linspace(0, 10, 50)
+plt.scatter(size, daam, s=90, color="black", label="ghar")
+for k, (mm, cc) in enumerate([(-0.5, 16.0), (m, c)]):
+    plt.plot(xs, mm * xs + cc, linewidth=3, label=["shuru ki line", "gradient descent ke baad"][k])
+plt.xlabel("Size (100 sq ft)"); plt.ylabel("Daam (lakh)"); plt.legend(); plt.grid(True); plt.show()"""),
+('md', "## Step 9: sklearn se check"),
+('code', """model = LinearRegression().fit(size.reshape(-1, 1), daam)
+print("sklearn:   m =", round(model.coef_[0], 3), " c =", round(model.intercept_, 3))
+print("humara GD: m =", round(m, 3), " c =", round(c, 3))"""),
+('md', "Same jawab. Slope zero pe kadam band, wahi best m aur c. 🎉"),
+('md', """## Try karo 💪
+1. Step 7 mein `lr = 0.05` kar. MSE neeche aata hai ya phat jaata hai?
+2. Steps 3000 se 50 kar de. m aur c best tak pahunche?
+3. Shuru ka m aur c badal (jaise m = 3, c = 0). Kya phir bhi wahi ghaati milti hai?"""),
+('md', END[1].format('Gradient = slope, upar ki taraf. Ulta chalo: w = w − lr × gradient. Har kadam pe m aur c update. Neeche dhalaan kam toh kadam chhota. Slope zero = best. lr bada = ghaati ke paar.', 'Learning Rate')),
 ])
 print('built', len(list(OUT.glob('*.ipynb'))), 'notebooks in', OUT)
