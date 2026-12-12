@@ -1,4 +1,4 @@
-"""Bhai Gyaan ML: beginner notebooks, one per reel (ML #1 to ML #13).
+"""Bhai Gyaan ML: beginner notebooks, one per reel (ML #1 to ML #14).
 Style: very small steps, tiny data you can read, Hinglish explanations, simple code, "Try karo" at the end.
 Run:  python build_beginner_notebooks.py <repo_dir>      (writes <repo_dir>/notebooks/*.ipynb)
 """
@@ -793,5 +793,110 @@ print("humara GD: m =", round(m, 3), " c =", round(c, 3))"""),
 2. Steps 3000 se 50 kar de. m aur c best tak pahunche?
 3. Shuru ka m aur c badal (jaise m = 3, c = 0). Kya phir bhi wahi ghaati milti hai?"""),
 ('md', END[1].format('Gradient = slope, upar ki taraf. Ulta chalo: w = w − lr × gradient. Har kadam pe m aur c update. Neeche dhalaan kam toh kadam chhota. Slope zero = best. lr bada = ghaati ke paar.', 'Learning Rate')),
+])
+# ═══════════════════════════════ ML #14 ═══════════════════════════════
+build('ML14_Learning_Rate_Babloo_vs_Guddu', [
+head(14, 'Learning Rate · Babloo ki chhalaang vs Guddu ki ungli',
+     'Pahaad = model ki galti, ghaati = sabse kam galti. **Babloo** ek chhalaang mein pahunchna chahta tha, ghaati ke **paar** nikal gaya, har baar pehle se bhi upar. **Guddu** roz ek ungli chala, sahi taraf, par daadhi safed ho gayi aur ghaati abhi bhi door. Kadam kitna bada ho, wahi number hai **learning rate (lr)**.',
+     '- Same pahaad pe 3 lr chalana: zyada bada, zyada chhota, sahi waala\n- Overshoot aur diverge apni aankhon se dekhna\n- Samajhna ki lr ki limit kahan se aati hai\n- Error ka graph dekh ke lr ghatana ya badhana\n- Ghar ke daam wale data pe sahi lr dhoondhna'),
+('md', "## Step 1: Tools import kar"),
+('code', """import numpy as np
+import matplotlib.pyplot as plt"""),
+('md', "## Step 2: Wahi pahaad, wahi kadam\nGalti = **w²**, ghaati w = 0 pe. Sab w = −10 se shuru karenge, jahan galti = 100 hai (reel jaisa hi).\n\nKadam ka formula: **w = w − lr × gradient**. Sirf `lr` badlega, baaki sab same."),
+('code', """def galti(w):
+    return w ** 2
+
+def gradient(w):          # dhalaan (slope)
+    return 2 * w
+
+def chalo(lr, steps, w=-10.0):
+    raasta = [w]
+    for _ in range(steps):
+        w = w - lr * gradient(w)
+        raasta.append(w)
+    return np.array(raasta)"""),
+('md', "## Step 3: Babloo, lr = 1.1 (zyada bada)\nDekh: w ka sign har baar palat raha hai. Matlab har kadam mein ghaati ke **paar** (overshoot). Aur galti **badh** rahi hai, isko bolte hain **diverge**."),
+('code', """babloo = chalo(lr=1.1, steps=8)
+for i, w in enumerate(babloo):
+    print(f"step {i}: w = {w:+7.2f}   galti = {galti(w):8.1f}")"""),
+('md', "## Step 4: Guddu, lr = 0.001 (zyada chhota)\nGalti kam ho rahi hai, toh taraf sahi hai. Par itna dheere..."),
+('code', """guddu = chalo(lr=0.001, steps=8)
+for i, w in enumerate(guddu):
+    print(f"step {i}: w = {w:+7.3f}   galti = {galti(w):8.2f}")"""),
+('md', "## Step 5: Sahi waala, lr = 0.1\nNa zyada bada, na zyada chhota. Seedha tale pe."),
+('code', """sahi = chalo(lr=0.1, steps=20)
+for i in [0, 1, 2, 4, 8, 12, 20]:
+    print(f"step {i:2}: w = {sahi[i]:+7.3f}   galti = {galti(sahi[i]):8.3f}")"""),
+('md', "## Step 6: Teeno ek saath (reel wala scene)"),
+('code', """fig, axes = plt.subplots(1, 3, figsize=(13, 4), sharey=True)
+ws = np.linspace(-20, 20, 200)
+scenes = [("Babloo: lr = 1.1", chalo(1.1, 3), "crimson"),
+          ("Guddu: lr = 0.001", chalo(0.001, 8), "royalblue"),
+          ("Sahi waala: lr = 0.1", chalo(0.1, 12), "seagreen")]
+for ax, (naam, raasta, rang) in zip(axes, scenes):
+    ax.plot(ws, galti(ws), color="goldenrod", linewidth=3)
+    ax.plot(raasta, galti(raasta), "o-", color=rang)
+    ax.set_title(naam); ax.set_xlabel("w"); ax.grid(True)
+axes[0].set_ylabel("galti")
+plt.show()"""),
+('md', "## Step 7: Kitne kadam lagenge?\nGalti ko 100 se 0.01 tak laana hai. Ginte hain."),
+('code', """def kitne_kadam(lr, w=-10.0, limit=100000):
+    kadam = 0
+    while galti(w) > 0.01 and kadam < limit:
+        w = w - lr * gradient(w)
+        kadam += 1
+        if galti(w) > 1e6:
+            return "udd gaya (diverge)"
+    return kadam if kadam < limit else "kabhi nahi pahuncha"
+
+for lr in [0.0001, 0.001, 0.01, 0.1, 0.5, 0.9, 1.0, 1.1]:
+    print(f"lr = {lr:<7} kadam = {kitne_kadam(lr)}")"""),
+('md', """Teen mazedaar baatein:
+- **lr = 0.5** pe ek hi kadam mein pahunch gaya. Ye sirf is simple pahaad ka luck hai, asli data mein aisa nahi hota.
+- **lr = 1.0** pe −10 se +10, phir +10 se −10. Zindagi bhar jhoolta rahega.
+- **lr > 1.0** pe diverge.
+
+Kyun? Har kadam mein `w` ko `(1 − 2 × lr)` se guna kar rahe hain. Ye number −1 se 1 ke beech hai toh w chhota hota jaata hai, bahar gaya toh bada."""),
+('code', """for lr in [0.001, 0.1, 0.5, 1.0, 1.1]:
+    print(f"lr = {lr:<6} har kadam pe w × {1 - 2 * lr:+.3f}")"""),
+('md', "## Step 8: Asli kaam, ghar ka daam\nML #13 wala hi data. Line: **daam = m × size + c**."),
+('code', """size = np.array([2, 3.5, 5, 6, 7, 8])          # 100 sq ft units
+daam = np.array([9, 6, 13, 13, 18, 8])         # lakh
+
+def train(lr, steps=300, m=0.0, c=0.0):     # line zero se shuru
+    history = []
+    for _ in range(steps):
+        err = (m * size + c) - daam
+        history.append(np.mean(err ** 2))
+        if history[-1] > 1e6:        # udd gaya, ab rukna hi theek hai
+            break
+        m = m - lr * 2 * np.mean(err * size)
+        c = c - lr * 2 * np.mean(err)
+    return m, c, history"""),
+('md', "## Step 9: Error ka graph dekh, lr samajh\nAsli zindagi mein pahaad dikhta nahi. Sirf **error ka graph** dikhta hai. Usi se pata chalta hai lr kaisa hai."),
+('code', """for lr in [0.0001, 0.001, 0.01, 0.033]:
+    m, c, history = train(lr, steps=60)
+    plt.plot(history, linewidth=2, label=f"lr = {lr}")
+    print(f"lr = {lr:<7} pehla MSE = {history[0]:6.1f}   {len(history)} kadam baad = {history[-1]:.1f}")
+plt.ylim(0, 250); plt.xlabel("step"); plt.ylabel("MSE"); plt.legend(); plt.grid(True); plt.show()"""),
+('md', """- Error **hil hi nahi raha** ya bahut dheere gir raha: lr **badha**
+- Error **uchhal raha** hai ya badh raha (laal line): lr **ghata**
+- Error aaram se gir ke seedha ho gaya: sahi hai
+
+Dhyan de: w² wale pahaad pe lr = 0.1 mast chala tha, par yahan 0.033 pe hi phat gaya. **Sahi lr har data ke liye alag hota hai.**"""),
+('md', "## Step 10: lr kaise dhoondhe?\nAasaan tareeka: 10-10 guna ke farak se try kar (0.0001, 0.001, 0.01, 0.1) aur jisme error sabse neeche aaya wo rakh. Zyadatar shuruaat **0.001 se 0.1** ke beech hoti hai."),
+('code', """best_lr, best_mse = None, float("inf")
+for lr in [0.0001, 0.001, 0.01, 0.1]:
+    m, c, history = train(lr)
+    aakhri = history[-1]
+    print(f"lr = {lr:<7} aakhri MSE = {aakhri:.2f}" + ("   (udd gaya)" if aakhri > 1e6 else ""))
+    if aakhri < best_mse:
+        best_lr, best_mse = lr, aakhri
+print("\\nSabse achha lr:", best_lr)"""),
+('md', """## Try karo 💪
+1. Step 3 mein `lr = 0.95` kar. Paar jaata hai, par kya phir bhi ghaati tak pahunchta hai?
+2. Step 7 ki list mein 0.05 aur 0.3 daal. Kaun jeeta?
+3. Step 9 mein lr = 0.03 aur 0.032 try kar. Kahan se error badhna shuru hota hai?"""),
+('md', END[1].format('Learning rate (lr) = kadam ka size. Zyada bada = overshoot, phir diverge. Zyada chhota = sahi taraf par bahut slow. Shuruaat zyadatar 0.001 se 0.1 ke beech. Error uchhal raha toh ghata, hil nahi raha toh badha.', 'Multiple Linear Regression')),
 ])
 print('built', len(list(OUT.glob('*.ipynb'))), 'notebooks in', OUT)

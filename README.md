@@ -24,8 +24,9 @@ Reel mein jo example tha (spam filter, Bandra vs Virar, Lalit ka ratta, chai tap
 | 11 | Linear Regression | Ghar ka size vs daam, y = mx + c, MSE, gradient descent | [ML11](notebooks/ML11_Linear_Regression_Ghar_ka_Daam.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaigyaan/bhai-gyaan-ml/blob/main/notebooks/ML11_Linear_Regression_Ghar_ka_Daam.ipynb) |
 | 12 | Cost Function / MSE | Residual, error ka square kyun, MSE = avg(error²), cost curve | [ML12](notebooks/ML12_Cost_Function_MSE_Galti_ki_Saza.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaigyaan/bhai-gyaan-ml/blob/main/notebooks/ML12_Cost_Function_MSE_Galti_ki_Saza.ipynb) |
 | 13 | Gradient Descent | Slope dekh ke neeche kadam, w = w − lr × gradient, m aur c update, lr bada = ghaati ke paar | [ML13](notebooks/ML13_Gradient_Descent_Pahaad_se_Neeche.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaigyaan/bhai-gyaan-ml/blob/main/notebooks/ML13_Gradient_Descent_Pahaad_se_Neeche.ipynb) |
+| 14 | Learning Rate | Babloo ki chhalaang vs Guddu ki ungli, lr bada = diverge, chhota = slow, sahi lr kaise dhoondhe | [ML14](notebooks/ML14_Learning_Rate_Babloo_vs_Guddu.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaigyaan/bhai-gyaan-ml/blob/main/notebooks/ML14_Learning_Rate_Babloo_vs_Guddu.ipynb) |
 
-Naye episode aate rahenge. Kal: **Learning Rate**.
+Naye episode aate rahenge. Kal: **Multiple Linear Regression**.
 
 ## Kaise chalayein
 
