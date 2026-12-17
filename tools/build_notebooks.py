@@ -1,4 +1,4 @@
-"""Bhai Gyaan ML: beginner notebooks, one per reel (ML #1 to ML #14).
+"""Bhai Gyaan ML: beginner notebooks, one per reel (ML #1 to ML #15).
 Style: very small steps, tiny data you can read, Hinglish explanations, simple code, "Try karo" at the end.
 Run:  python build_beginner_notebooks.py <repo_dir>      (writes <repo_dir>/notebooks/*.ipynb)
 """
@@ -898,5 +898,86 @@ print("\\nSabse achha lr:", best_lr)"""),
 2. Step 7 ki list mein 0.05 aur 0.3 daal. Kaun jeeta?
 3. Step 9 mein lr = 0.03 aur 0.032 try kar. Kahan se error badhna shuru hota hai?"""),
 ('md', END[1].format('Learning rate (lr) = kadam ka size. Zyada bada = overshoot, phir diverge. Zyada chhota = sahi taraf par bahut slow. Shuruaat zyadatar 0.001 se 0.1 ke beech. Error uchhal raha toh ghata, hil nahi raha toh badha.', 'Multiple Linear Regression')),
+])
+# ═══════════════════════════════ ML #15 ═══════════════════════════════
+build('ML15_Multiple_Linear_Regression_Saare_Features_Daal', [
+head(15, 'Multiple Linear Regression · Saare features daal',
+     'Do ghar, dono 700 sq ft. Ek 40 lakh, doosra 1 crore. Sirf size se daam nahi bata sakte. Isliye **saare features** daalo: size, location, floor, umar. Har feature (x) ka apna **weight (w)** = daam pe uska asar. Har x ko uske w se guna karo, sab jodo, upar se **b** (base). **y = w₁x₁ + w₂x₂ + … + b**.',
+     '- Dekhna ki ek feature (size) kyun kaafi nahi\n- Haath se weights laga ke daam nikaalna (Lalit ka ghar = 82 lakh)\n- 200 ghar ke data se model ko weights khud seekhne dena\n- Minus weight (umar) aur 1/0 wala feature (posh) samajhna\n- Ek feature vs saare features: kaunsa model kam galti karta hai'),
+('md', "## Step 1: Tools import kar"),
+('code', """import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error"""),
+('md', "## Step 2: Do ghar, same size, alag daam\nDono 700 sq ft. Fark kahan se aaya?"),
+('code', """do_ghar = pd.DataFrame({
+    "size (100 sq ft)": [7, 7],
+    "posh (1/0)":       [0, 1],
+    "floor":            [0, 10],
+    "umar (saal)":      [30, 0],
+    "daam (lakh)":      [40, 100],
+}, index=["gaon wala", "posh wala"])
+do_ghar"""),
+('md', "Size same hai, par location, floor aur umar alag. Yahi cheezein daam hila rahi hain."),
+('md', "## Step 3: Weights haath se (reel wale)\nHar feature ka weight = uska asar. **b** = base daam (broker ka katt 😂)."),
+('code', """w = {"size": 8, "posh": 20, "floor": 2, "umar": -1}
+b = 10
+
+def daam(size, posh, floor, umar):
+    return w["size"] * size + w["posh"] * posh + w["floor"] * floor + w["umar"] * umar + b"""),
+('md', "## Step 4: Lalit ka ghar\n700 sq ft, posh location, teesra floor, 10 saal purana."),
+('code', """size, posh, floor, umar = 7, 1, 3, 10
+print("size :", w["size"], "x", size,  "=", w["size"] * size)
+print("posh :", w["posh"], "x", posh,  "=", w["posh"] * posh)
+print("floor:", w["floor"], "x", floor, "=", w["floor"] * floor)
+print("umar :", w["umar"], "x", umar,  "=", w["umar"] * umar)
+print("b    :", b)
+print("TOTAL =", daam(size, posh, floor, umar), "lakh")"""),
+('md', "Umar ka weight **minus** hai, isliye purana ghar daam ghataata hai."),
+('md', "## Step 5: Asli kaam, 200 ghar ka data\nAsli duniya mein weights koi nahi batata. Hum 200 ghar banate hain (thoda random shor ke saath) aur model ko khud weights dhoondhne dete hain."),
+('code', """rng = np.random.default_rng(15)
+n = 200
+data = pd.DataFrame({
+    "size":  rng.uniform(3, 15, n).round(1),     # 300 se 1500 sq ft
+    "posh":  rng.integers(0, 2, n),               # 1 = posh, 0 = nahi
+    "floor": rng.integers(0, 12, n),
+    "umar":  rng.integers(0, 40, n),
+})
+data["daam"] = (8 * data["size"] + 20 * data["posh"] + 2 * data["floor"] - 1 * data["umar"] + 10
+                + rng.normal(0, 5, n)).round(1)
+data.head()"""),
+('md', "## Step 6: Model ko seekhne de"),
+('code', """X = data[["size", "posh", "floor", "umar"]]
+y = data["daam"]
+model = LinearRegression().fit(X, y)
+
+for naam, wt in zip(X.columns, model.coef_):
+    print(f"{naam:6} weight = {wt:+.2f}")
+print(f"b (base)     = {model.intercept_:+.2f}")"""),
+('md', "Model ne khud **8, 20, 2, −1** aur **b ≈ 10** dhoondh liya. Humne sirf data diya tha. 🤖"),
+('code', """lalit = pd.DataFrame([[7, 1, 3, 10]], columns=X.columns)
+print("Model bolta hai Lalit ka ghar:", round(model.predict(lalit)[0], 1), "lakh")"""),
+('md', "## Step 7: Ek feature vs saare features\nSirf size wala model banao aur galti (MSE) compare karo."),
+('code', """sirf_size = LinearRegression().fit(data[["size"]], y)
+mse_ek = mean_squared_error(y, sirf_size.predict(data[["size"]]))
+mse_sab = mean_squared_error(y, model.predict(X))
+print("Sirf size ka MSE:   ", round(mse_ek, 1))
+print("Saare features ka MSE:", round(mse_sab, 1))
+
+plt.bar(["sirf size", "saare features"], [mse_ek, mse_sab], color=["crimson", "seagreen"])
+plt.ylabel("MSE (galti)"); plt.title("Ek feature se kya ukhaadega?"); plt.show()"""),
+('md', "## Step 8: Asli vs model ka andaza\nDots diagonal line ke jitna paas, model utna sahi."),
+('code', """fig, ax = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
+for a, pred, naam in [(ax[0], sirf_size.predict(data[["size"]]), "sirf size"), (ax[1], model.predict(X), "saare features")]:
+    a.scatter(y, pred, s=15, alpha=0.6)
+    a.plot([y.min(), y.max()], [y.min(), y.max()], color="orange", linewidth=2)
+    a.set_title(naam); a.set_xlabel("asli daam"); a.grid(True)
+ax[0].set_ylabel("model ka daam"); plt.show()"""),
+('md', """## Try karo 💪
+1. Step 5 mein `posh` ka weight 20 se 50 kar de. Model naya weight pakad paata hai?
+2. Ek naya feature jod: `kamre` (1 se 4), weight 5. Formula mein ek term badhega, model phir bhi seekhega?
+3. Step 7 mein sirf `size` aur `posh` wala model bana. MSE kitna gira?"""),
+('md', END[1].format('Feature (x) = ghar ki cheez. Weight (w) = daam pe uska asar, minus bhi ho sakta hai. Har x × w, sab jodo, + b. y = w₁x₁ + w₂x₂ + … + b. Weights model data se khud seekhta hai.', 'Polynomial Regression')),
 ])
 print('built', len(list(OUT.glob('*.ipynb'))), 'notebooks in', OUT)
