@@ -26,8 +26,9 @@ Reel mein jo example tha (spam filter, Bandra vs Virar, Lalit ka ratta, chai tap
 | 13 | Gradient Descent | Slope dekh ke neeche kadam, w = w − lr × gradient, m aur c update, lr bada = ghaati ke paar | [ML13](notebooks/ML13_Gradient_Descent_Pahaad_se_Neeche.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaigyaan/bhai-gyaan-ml/blob/main/notebooks/ML13_Gradient_Descent_Pahaad_se_Neeche.ipynb) |
 | 14 | Learning Rate | Babloo ki chhalaang vs Guddu ki ungli, lr bada = diverge, chhota = slow, sahi lr kaise dhoondhe | [ML14](notebooks/ML14_Learning_Rate_Babloo_vs_Guddu.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaigyaan/bhai-gyaan-ml/blob/main/notebooks/ML14_Learning_Rate_Babloo_vs_Guddu.ipynb) |
 | 15 | Multiple Linear Regression | Same size alag daam, feature (x) aur weight (w), minus weight, y = w1x1 + w2x2 + b, model khud weights seekhta | [ML15](notebooks/ML15_Multiple_Linear_Regression_Saare_Features_Daal.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaigyaan/bhai-gyaan-ml/blob/main/notebooks/ML15_Multiple_Linear_Regression_Saare_Features_Daal.ipynb) |
+| 16 | Polynomial Regression | Chakke ka curve, seedhi line chaand pe, x² naya feature, y = ax² + bx + c, degree, degree 15 = overfitting | [ML16](notebooks/ML16_Polynomial_Regression_Chakka_ka_Curve.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaigyaan/bhai-gyaan-ml/blob/main/notebooks/ML16_Polynomial_Regression_Chakka_ka_Curve.ipynb) |
 
-Naye episode aate rahenge. Kal: **Polynomial Regression**.
+Naye episode aate rahenge. Kal: **Regularization (Ridge / Lasso)**.
 
 ## Kaise chalayein
 

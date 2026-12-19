@@ -1,4 +1,4 @@
-"""Bhai Gyaan ML: beginner notebooks, one per reel (ML #1 to ML #15).
+"""Bhai Gyaan ML: beginner notebooks, one per reel (ML #1 to ML #16).
 Style: very small steps, tiny data you can read, Hinglish explanations, simple code, "Try karo" at the end.
 Run:  python build_beginner_notebooks.py <repo_dir>      (writes <repo_dir>/notebooks/*.ipynb)
 """
@@ -979,5 +979,84 @@ ax[0].set_ylabel("model ka daam"); plt.show()"""),
 2. Ek naya feature jod: `kamre` (1 se 4), weight 5. Formula mein ek term badhega, model phir bhi seekhega?
 3. Step 7 mein sirf `size` aur `posh` wala model bana. MSE kitna gira?"""),
 ('md', END[1].format('Feature (x) = ghar ki cheez. Weight (w) = daam pe uska asar, minus bhi ho sakta hai. Har x × w, sab jodo, + b. y = w₁x₁ + w₂x₂ + … + b. Weights model data se khud seekhta hai.', 'Polynomial Regression')),
+])
+# ═══════════════════════════════ ML #16 ═══════════════════════════════
+build('ML16_Polynomial_Regression_Chakka_ka_Curve', [
+head(16, 'Polynomial Regression · Chakka ka curve',
+     'Chintu ne chakka maara. Ball pehle upar gayi, phir neeche aayi: raasta ek **golai** hai. Seedhi line bolti hai ball upar hi jaati rahegi, seedha chaand pe. Trick: doori ko **x** bolo aur ek naya feature banao **x²** (x guna x). Door jaate jaate x² bahut bada ho jaata hai aur line ko neeche kheench ke mod deta hai. **y = ax² + bx + c**. Par degree zyada daali toh line har dot ke peeche bhaagti hai: **overfitting** (ratta).',
+     '- Dekhna ki seedhi line chakke ka raasta kyun nahi pakad sakti\n- x² ek naya column hai: model wahi purana guna-jod karta hai\n- PolynomialFeatures se x², x³ banana\n- Model ka khud a, b, c seekhna\n- Degree 15 = overfitting: purane data pe perfect, naye chakke pe bakwaas'),
+('md', "## Step 1: Tools import kar"),
+('code', """import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.pipeline import make_pipeline
+from sklearn.metrics import mean_squared_error"""),
+('md', "## Step 2: Chintu ka chakka\nCamera ne ball ki jagah har thodi doori pe note ki. x = ball kitni door gayi (metre), y = kitni upar (metre). Asli camera thoda hilta hai, isliye thoda shor (noise) bhi hai."),
+('code', """rng = np.random.default_rng(16)
+doori = np.linspace(0, 80, 20)                      # 0 se 80 metre
+unchai = 1 + 0.9 * doori - 0.011 * doori**2         # ball ka asli raasta
+unchai = unchai + rng.normal(0, 1.2, doori.size)    # camera ka thoda shor
+
+plt.scatter(doori, unchai, color="black")
+plt.xlabel("doori (x)"); plt.ylabel("unchai (y)"); plt.title("Chintu ka chakka"); plt.grid(True); plt.show()"""),
+('md', "Dots seedhe nahi, mud rahe hain: pehle upar, phir neeche."),
+('md', "## Step 3: Seedhi line maar ke dekh"),
+('code', """X = doori.reshape(-1, 1)
+seedhi = LinearRegression().fit(X, unchai)
+
+aage = np.linspace(0, 120, 200).reshape(-1, 1)     # thoda aage tak bhi dekh
+plt.scatter(doori, unchai, color="black")
+plt.plot(aage, seedhi.predict(aage), color="crimson", label="seedhi line")
+plt.xlabel("doori (x)"); plt.ylabel("unchai (y)"); plt.legend(); plt.grid(True); plt.show()
+print("Seedhi line ki galti (MSE):", round(mean_squared_error(unchai, seedhi.predict(X)), 1))"""),
+('md', "Line na upar jaati, na neeche aati. Golai pakad hi nahi sakti."),
+('md', "## Step 4: Trick, naya feature x²\nx² matlab x guna x. Chhoti doori pe chhota, badi doori pe bahut bada."),
+('code', """for x in [2, 10, 40, 80]:
+    print(f"x = {x:>2}  ->  x² = {x * x}")"""),
+('md', "Ab data mein do column ho gaye: **x** aur **x²**. Model ke liye ye bas ek naya feature hai."),
+('code', """X2 = np.column_stack([doori, doori**2])
+print("pehli 4 rows (x, x²):")
+print(X2[:4].round(1))"""),
+('md', "## Step 5: Wahi purana LinearRegression, bas x² ke saath"),
+('code', """mudi = LinearRegression().fit(X2, unchai)
+a, b, c = mudi.coef_[1], mudi.coef_[0], mudi.intercept_
+print(f"a (x² ka number) = {a:.4f}   <- minus hai, isliye neeche kheenchta")
+print(f"b (x ka number)  = {b:.3f}")
+print(f"c (shuru ki unchai) = {c:.2f}")
+print(f"\\ny = {a:.4f}·x² + {b:.3f}·x + {c:.2f}")"""),
+('md', "Model ne khud a, b, c dhoondh liye. Humne bas data diya. 🤖"),
+('code', """xs = np.linspace(0, 85, 200)
+plt.scatter(doori, unchai, color="black")
+plt.plot(xs, seedhi.predict(xs.reshape(-1, 1)), color="crimson", label="seedhi line")
+plt.plot(xs, a * xs**2 + b * xs + c, color="goldenrod", linewidth=3, label="x² wali (mudi hui)")
+plt.xlabel("doori (x)"); plt.ylabel("unchai (y)"); plt.legend(); plt.grid(True); plt.show()
+print("Mudi hui line ki galti (MSE):", round(mean_squared_error(unchai, mudi.predict(X2)), 1))"""),
+('md', "## Step 6: Shortcut, PolynomialFeatures\nx², x³ khud banana nahi padta. `PolynomialFeatures(degree=2)` bana deta hai. **Degree = sabse badi power.**"),
+('code', """model2 = make_pipeline(PolynomialFeatures(degree=2), LinearRegression()).fit(X, unchai)
+print("Degree 2 ki galti:", round(mean_squared_error(unchai, model2.predict(X)), 1))"""),
+('md', "## Step 7: Lalach, degree 15\nDegree badha do, curve aur accha baithega na? Dekh."),
+('code', """model15 = make_pipeline(PolynomialFeatures(degree=15), LinearRegression()).fit(X / 80, unchai)
+
+xs = np.linspace(0, 80, 400)
+plt.scatter(doori, unchai, color="black", zorder=3)
+plt.plot(xs, model2.predict(xs.reshape(-1, 1)), color="goldenrod", linewidth=3, label="degree 2")
+plt.plot(xs, model15.predict(xs.reshape(-1, 1) / 80), color="crimson", label="degree 15")
+plt.ylim(-10, 30); plt.xlabel("doori (x)"); plt.ylabel("unchai (y)"); plt.legend(); plt.grid(True); plt.show()"""),
+('md', "Degree 15 wali line har dot ke peeche bhaagti hai, jhaant ke baal jaisi ghoom rahi hai. 😂"),
+('md', "## Step 8: Naya chakka aaya\nPurane data pe galti dekho, phir ek naye chakke pe."),
+('code', """naya_x = np.linspace(2, 78, 15)
+naya_y = 1 + 0.9 * naya_x - 0.011 * naya_x**2 + rng.normal(0, 1.2, naya_x.size)
+
+for naam, m, scale in [("degree 2 ", model2, 1), ("degree 15", model15, 80)]:
+    purana = mean_squared_error(unchai, m.predict(X / scale))
+    naya = mean_squared_error(naya_y, m.predict(naya_x.reshape(-1, 1) / scale))
+    print(f"{naam}:  purane data pe galti = {purana:6.2f}   naye chakke pe galti = {naya:8.2f}")"""),
+('md', "Degree 15 purane data pe zyada perfect hai, par naye chakke pe zyada galat. Yahi **overfitting** hai: ratta maara, samjha kuch nahi. 📖"),
+('md', """## Try karo 💪
+1. Step 2 mein shor `1.2` se `5` kar de. Degree 2 aur degree 15 ka farak aur bada hota hai?
+2. Step 7 mein degree 3, 5, 8 try kar. Kab se line lehrana shuru karti hai?
+3. Step 2 mein raasta `0.002 * doori**3` jod ke S jaisa bana de. Ab degree 2 kaafi hai ya 3 chahiye?"""),
+('md', END[1].format('Seedhi line golai nahi pakad sakti. x² ek naya feature hai jo door jaake bada hota hai aur line ko mod deta hai: y = ax² + bx + c. Do mod ho toh x³. Sabse badi power = degree. Degree zyada = overfitting (ratta).', 'Regularization (Ridge / Lasso)')),
 ])
 print('built', len(list(OUT.glob('*.ipynb'))), 'notebooks in', OUT)
