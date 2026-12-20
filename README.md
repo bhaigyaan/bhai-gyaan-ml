@@ -27,8 +27,9 @@ Reel mein jo example tha (spam filter, Bandra vs Virar, Lalit ka ratta, chai tap
 | 14 | Learning Rate | Babloo ki chhalaang vs Guddu ki ungli, lr bada = diverge, chhota = slow, sahi lr kaise dhoondhe | [ML14](notebooks/ML14_Learning_Rate_Babloo_vs_Guddu.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaigyaan/bhai-gyaan-ml/blob/main/notebooks/ML14_Learning_Rate_Babloo_vs_Guddu.ipynb) |
 | 15 | Multiple Linear Regression | Same size alag daam, feature (x) aur weight (w), minus weight, y = w1x1 + w2x2 + b, model khud weights seekhta | [ML15](notebooks/ML15_Multiple_Linear_Regression_Saare_Features_Daal.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaigyaan/bhai-gyaan-ml/blob/main/notebooks/ML15_Multiple_Linear_Regression_Saare_Features_Daal.ipynb) |
 | 16 | Polynomial Regression | Chakke ka curve, seedhi line chaand pe, x² naya feature, y = ax² + bx + c, degree, degree 15 = overfitting | [ML16](notebooks/ML16_Polynomial_Regression_Chakka_ka_Curve.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaigyaan/bhai-gyaan-ml/blob/main/notebooks/ML16_Polynomial_Regression_Chakka_ka_Curve.ipynb) |
+| 17 | Regularization (Ridge / Lasso) | Lalit ka 50-feature model, overacting weights ko saza, Loss + λ × penalty, Ridge (L2) chhota, Lasso (L1) zero, λ bahut bada = sab zero | [ML17](notebooks/ML17_Regularization_Ridge_Lasso_Overacting_Weights_ko_Saza.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaigyaan/bhai-gyaan-ml/blob/main/notebooks/ML17_Regularization_Ridge_Lasso_Overacting_Weights_ko_Saza.ipynb) |
 
-Naye episode aate rahenge. Kal: **Regularization (Ridge / Lasso)**.
+Naye episode aate rahenge. Kal: **R² Score**.
 
 ## Kaise chalayein
 

@@ -1,4 +1,4 @@
-"""Bhai Gyaan ML: beginner notebooks, one per reel (ML #1 to ML #16).
+"""Bhai Gyaan ML: beginner notebooks, one per reel (ML #1 to ML #17).
 Style: very small steps, tiny data you can read, Hinglish explanations, simple code, "Try karo" at the end.
 Run:  python build_beginner_notebooks.py <repo_dir>      (writes <repo_dir>/notebooks/*.ipynb)
 """
@@ -1058,5 +1058,70 @@ for naam, m, scale in [("degree 2 ", model2, 1), ("degree 15", model15, 80)]:
 2. Step 7 mein degree 3, 5, 8 try kar. Kab se line lehrana shuru karti hai?
 3. Step 2 mein raasta `0.002 * doori**3` jod ke S jaisa bana de. Ab degree 2 kaafi hai ya 3 chahiye?"""),
 ('md', END[1].format('Seedhi line golai nahi pakad sakti. x² ek naya feature hai jo door jaake bada hota hai aur line ko mod deta hai: y = ax² + bx + c. Do mod ho toh x³. Sabse badi power = degree. Degree zyada = overfitting (ratta).', 'Regularization (Ridge / Lasso)')),
+])
+build('ML17_Regularization_Ridge_Lasso_Overacting_Weights_ko_Saza', [
+head(17, 'Regularization · Ridge aur Lasso',
+     'Lalit ne ghar ka daam nikaalne ka model banaya aur usme **50 feature** thoos diye: size, location theek, par saath mein gate ka colour, padosi ki billi, watchman ki moochh bhi. Model ne har feature ko **bada weight** de diya: purane gharon pe perfect, naye ghar pe bakwaas = **overfitting**. Ilaaj: bade weights pe **saza**. Model ab do cheezein dekhta hai: **Loss + λ × penalty**. **Ridge (L2)** = trimmer, sab weights thode chhote. **Lasso (L1)** = razor, bekaar weights seedha **zero**.',
+     '- 50 features (48 bakwaas) wala data banana\n- Normal LinearRegression ka overfitting dekhna\n- Ridge (L2): sab weights chhote, koi zero nahi\n- Lasso (L1): bekaar weights exactly zero\n- λ (sklearn mein `alpha`) bahut bada = model kuch nahi seekhta'),
+('md', "## Step 1: Tools import kar"),
+('code', """import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression, Ridge, Lasso
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import mean_squared_error"""),
+('md', "## Step 2: Lalit ka data, 50 features\nSirf 2 feature kaam ke hain: **size** aur **location**. Baaki 48 (gate ka colour, billi, moochh...) bas random bakwaas hain. Ghar bhi kam hain: sirf 60."),
+('code', """rng = np.random.default_rng(17)
+n = 60
+size = rng.normal(0, 1, n)                   # ghar ka size (scaled)
+location = rng.normal(0, 1, n)               # location kitni acchi (scaled)
+bakwaas = rng.normal(0, 1, (n, 48))          # gate ka colour, billi, moochh, ... (48 bakwaas)
+
+daam = 50 + 12 * size + 8 * location + rng.normal(0, 6, n)   # asli daam (lakh): sirf size aur location se
+
+X = np.column_stack([size, location, bakwaas])
+naam = ["size", "location"] + [f"bakwaas_{i}" for i in range(1, 49)]
+print("X ka shape:", X.shape, " -> 60 ghar, 50 feature")
+
+X_train, X_test, y_train, y_test = train_test_split(X, daam, test_size=0.4, random_state=17)
+sc = StandardScaler().fit(X_train)
+X_train, X_test = sc.transform(X_train), sc.transform(X_test)
+print("purane ghar (train):", len(X_train), "  naye ghar (test):", len(X_test))"""),
+('md', "## Step 3: Normal model, bina saza\nPurane ghar (train) pe galti dekh, phir naye ghar (test) pe."),
+('code', """normal = LinearRegression().fit(X_train, y_train)
+
+def galti(m):
+    return mean_squared_error(y_train, m.predict(X_train)), mean_squared_error(y_test, m.predict(X_test))
+
+tr, te = galti(normal)
+print(f"Normal:  purane ghar pe galti = {tr:7.1f}   naye ghar pe galti = {te:7.1f}")"""),
+('md', "Purane pe lagbhag perfect, naye pe bakwaas. Yahi **overfitting** hai: model ne bakwaas features ko bhi bada weight de diya."),
+('md', "## Step 4: Ridge (L2), trimmer ✂️\n`alpha` hi **λ** hai: saza kitni kadi."),
+('code', """ridge = Ridge(alpha=10).fit(X_train, y_train)
+tr, te = galti(ridge)
+print(f"Ridge:   purane ghar pe galti = {tr:7.1f}   naye ghar pe galti = {te:7.1f}")
+print("Ridge mein kitne weights exactly zero:", int(np.sum(ridge.coef_ == 0)))"""),
+('md', "## Step 5: Lasso (L1), razor 🪒"),
+('code', """lasso = Lasso(alpha=1).fit(X_train, y_train)
+tr, te = galti(lasso)
+print(f"Lasso:   purane ghar pe galti = {tr:7.1f}   naye ghar pe galti = {te:7.1f}")
+print("Lasso mein kitne weights exactly zero:", int(np.sum(lasso.coef_ == 0)), "/ 50")
+print("Lasso ne ye features rakhe:", [naam[i] for i in np.flatnonzero(lasso.coef_)])"""),
+('md', "## Step 6: Teeno ke weights ek saath dekh\nHara = kaam ke (size, location), laal = bakwaas."),
+('code', """rang = ["green", "green"] + ["crimson"] * 48
+fig, ax = plt.subplots(3, 1, figsize=(10, 8), sharex=True)
+for a, (t, m) in zip(ax, [("Normal (bina saza)", normal), ("Ridge (L2): sab chhote", ridge), ("Lasso (L1): bakwaas = 0", lasso)]):
+    a.bar(range(50), m.coef_, color=rang)
+    a.set_title(t); a.axhline(0, color="black", linewidth=0.8)
+ax[-1].set_xlabel("feature number (0 = size, 1 = location)")
+plt.tight_layout(); plt.show()"""),
+('md', "## Step 7: λ bahut bada = full saza\nSaza itni kadi ki model kuch seekh hi nahi paata."),
+('code', """for alpha in [0.01, 0.1, 1, 5, 20]:
+    m = Lasso(alpha=alpha, max_iter=10000).fit(X_train, y_train)
+    tr, te = galti(m)
+    print(f"alpha (λ) = {alpha:>5}:  zero weights = {int(np.sum(m.coef_ == 0)):>2}/50   naye ghar pe galti = {te:7.1f}")"""),
+('md', "Chhota λ: saza kam, overfitting baaki. Bahut bada λ: sab zero, size bhi, model andha. **Beech ka rakh.**"),
+('md', "## Try karo 🧪\n1. Ridge mein `alpha` ko 0.1, 100, 1000 karke dekh: weights kitne chhote hote hain?\n2. Lasso mein `alpha=1` ko `0.3` kar: kitne bakwaas features wapas aa gaye?\n3. `n = 60` ko `n = 600` kar: normal model ka overfitting kam hua?"),
+('md', END[1].format('Bade weights = overacting. Regularization unpe saza lagata hai: **Loss + λ × penalty**. Ridge (L2) sab weights chhote karta hai, Lasso (L1) bekaar wale seedha zero. λ na bahut chhota, na bahut bada.', 'R² Score')),
 ])
 print('built', len(list(OUT.glob('*.ipynb'))), 'notebooks in', OUT)
