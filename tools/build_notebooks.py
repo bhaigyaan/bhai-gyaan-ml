@@ -1061,8 +1061,8 @@ for naam, m, scale in [("degree 2 ", model2, 1), ("degree 15", model15, 80)]:
 ])
 build('ML17_Regularization_Ridge_Lasso_Overacting_Weights_ko_Saza', [
 head(17, 'Regularization · Ridge aur Lasso',
-     'Lalit ne ghar ka daam nikaalne ka model banaya aur usme **50 feature** thoos diye: size, location theek, par saath mein gate ka colour, padosi ki billi, watchman ki moochh bhi. Model ne har feature ko **bada weight** de diya: purane gharon pe perfect, naye ghar pe bakwaas = **overfitting**. Ilaaj: bade weights pe **saza**. Model ab do cheezein dekhta hai: **Loss + λ × penalty**. **Ridge (L2)** = trimmer, sab weights thode chhote. **Lasso (L1)** = razor, bekaar weights seedha **zero**.',
-     '- 50 features (48 bakwaas) wala data banana\n- Normal LinearRegression ka overfitting dekhna\n- Ridge (L2): sab weights chhote, koi zero nahi\n- Lasso (L1): bekaar weights exactly zero\n- λ (sklearn mein `alpha`) bahut bada = model kuch nahi seekhta'),
+     'Kabhi socha hai, jis din tu **lucky laal chaddi** pehenta hai, usi din India jeetti hai? Lalit ka model India ki jeet predict karta hai aur **50 cheezein** dekhta hai: Kohli ka form, toss, par saath mein laal chaddi, sofe ki side, samosa bhi. Har cheez ko ek number milta hai = **weight = model ka bharosa**. Ittefaq se chaddi ko bhi bada number mil gaya: purane match pe perfect, naye match pe bakwaas = **overfitting**. Ilaaj: har number pe **fine**. **Loss + λ × penalty**. **Ridge (L2)** = sab numbers thode chhote. **Lasso (L1)** = bekaar cheez seedha **zero**.',
+     '- 50 cheezon (sirf 2 kaam ki) wala match data banana\n- Normal LinearRegression ka overfitting dekhna\n- Ridge (L2): sab numbers chhote, koi zero nahi\n- Lasso (L1): chaddi, sofa, samosa exactly zero\n- λ (sklearn mein `alpha`) = fine kitna bhaari'),
 ('md', "## Step 1: Tools import kar"),
 ('code', """import numpy as np
 import matplotlib.pyplot as plt
@@ -1070,58 +1070,71 @@ from sklearn.linear_model import LinearRegression, Ridge, Lasso
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import mean_squared_error"""),
-('md', "## Step 2: Lalit ka data, 50 features\nSirf 2 feature kaam ke hain: **size** aur **location**. Baaki 48 (gate ka colour, billi, moochh...) bas random bakwaas hain. Ghar bhi kam hain: sirf 60."),
+('md', "## Step 2: Lalit ka match data, 50 cheezein\nHar row = ek match. Target = India kitne run se jeeti (minus = haari).\nSirf 2 cheezein asli wajah hain: **Kohli ka form** aur **toss**. Baaki 48 (laal chaddi, sofe ki side, samosa, ...) bas ittefaq hain. Match bhi kam hain: sirf 60."),
 ('code', """rng = np.random.default_rng(17)
 n = 60
-size = rng.normal(0, 1, n)                   # ghar ka size (scaled)
-location = rng.normal(0, 1, n)               # location kitni acchi (scaled)
-bakwaas = rng.normal(0, 1, (n, 48))          # gate ka colour, billi, moochh, ... (48 bakwaas)
+kohli_form = rng.normal(0, 1, n)             # Kohli kitne form mein (scaled)
+toss = rng.normal(0, 1, n)                   # toss ka faayda (scaled)
+bakwaas = rng.normal(0, 1, (n, 48))          # laal chaddi, sofe ki side, samosa, ... (48 ittefaq)
 
-daam = 50 + 12 * size + 8 * location + rng.normal(0, 6, n)   # asli daam (lakh): sirf size aur location se
+kismat = rng.normal(0, 12, n)                # match ki kismat (koi wajah nahi)
+jeet = 10 + 25 * kohli_form + 6 * toss + kismat   # asli jeet (runs): sirf Kohli aur toss se
 
-X = np.column_stack([size, location, bakwaas])
-naam = ["size", "location"] + [f"bakwaas_{i}" for i in range(1, 49)]
-print("X ka shape:", X.shape, " -> 60 ghar, 50 feature")
+# ittefaq: purane 36 match mein jis din kismat achhi thi, usi din Lalit ne chaddi pehni thi 😂
+bakwaas[:36, 0] = 0.3 * kismat[:36] / 12 + rng.normal(0, 0.9, 36)
 
-X_train, X_test, y_train, y_test = train_test_split(X, daam, test_size=0.4, random_state=17)
+X = np.column_stack([kohli_form, toss, bakwaas])
+naam = ["kohli_form", "toss", "laal_chaddi", "sofe_ki_side", "samosa"] + [f"bakwaas_{i}" for i in range(4, 49)]
+print("X ka shape:", X.shape, " -> 60 match, 50 cheezein")
+
+X_train, X_test, y_train, y_test = X[:36], X[36:], jeet[:36], jeet[36:]   # pehle 36 = purane match, baaki 24 = naye
 sc = StandardScaler().fit(X_train)
 X_train, X_test = sc.transform(X_train), sc.transform(X_test)
-print("purane ghar (train):", len(X_train), "  naye ghar (test):", len(X_test))"""),
-('md', "## Step 3: Normal model, bina saza\nPurane ghar (train) pe galti dekh, phir naye ghar (test) pe."),
+print("purane match (train):", len(X_train), "  naye match (test):", len(X_test))"""),
+('md', "## Step 3: Normal model, bina fine\nPurane match (train) pe galti dekh, phir naye match (test) pe."),
 ('code', """normal = LinearRegression().fit(X_train, y_train)
 
 def galti(m):
     return mean_squared_error(y_train, m.predict(X_train)), mean_squared_error(y_test, m.predict(X_test))
 
+def bharosa(m):
+    for i in range(5):
+        print(f"   {naam[i]:<13} weight = {m.coef_[i]:7.2f}")
+
 tr, te = galti(normal)
-print(f"Normal:  purane ghar pe galti = {tr:7.1f}   naye ghar pe galti = {te:7.1f}")"""),
-('md', "Purane pe lagbhag perfect, naye pe bakwaas. Yahi **overfitting** hai: model ne bakwaas features ko bhi bada weight de diya."),
-('md', "## Step 4: Ridge (L2), trimmer ✂️\n`alpha` hi **λ** hai: saza kitni kadi."),
+print(f"Normal:  purane match pe galti = {tr:7.1f}   naye match pe galti = {te:7.1f}")
+bharosa(normal)"""),
+('md', "Purane match pe ekdum perfect (ratta maara), naye pe bakwaas. Chaddi, sofa, samosa ko bhi weight mil gaya. Yahi **overfitting** hai."),
+('md', "## Step 4: Ridge (L2), sab thode chhote ✂️\n`alpha` hi **λ** hai: fine kitna bhaari."),
 ('code', """ridge = Ridge(alpha=10).fit(X_train, y_train)
 tr, te = galti(ridge)
-print(f"Ridge:   purane ghar pe galti = {tr:7.1f}   naye ghar pe galti = {te:7.1f}")
+print(f"Ridge:   purane match pe galti = {tr:7.1f}   naye match pe galti = {te:7.1f}")
+bharosa(ridge)
 print("Ridge mein kitne weights exactly zero:", int(np.sum(ridge.coef_ == 0)))"""),
-('md', "## Step 5: Lasso (L1), razor 🪒"),
-('code', """lasso = Lasso(alpha=1).fit(X_train, y_train)
+('md', "Sab chhote hue, chaddi ka bhi, Kohli ka bhi. Par zero koi nahi."),
+('md', "## Step 5: Lasso (L1), bekaar = seedha zero 🤠"),
+('code', """lasso = Lasso(alpha=4).fit(X_train, y_train)
 tr, te = galti(lasso)
-print(f"Lasso:   purane ghar pe galti = {tr:7.1f}   naye ghar pe galti = {te:7.1f}")
+print(f"Lasso:   purane match pe galti = {tr:7.1f}   naye match pe galti = {te:7.1f}")
+bharosa(lasso)
 print("Lasso mein kitne weights exactly zero:", int(np.sum(lasso.coef_ == 0)), "/ 50")
-print("Lasso ne ye features rakhe:", [naam[i] for i in np.flatnonzero(lasso.coef_)])"""),
-('md', "## Step 6: Teeno ke weights ek saath dekh\nHara = kaam ke (size, location), laal = bakwaas."),
+print("Lasso ne ye cheezein rakhi:", [naam[i] for i in np.flatnonzero(lasso.coef_)])"""),
+('md', "Chaddi zero, sofa zero, samosa zero, sab bahar. Bacha Kohli aur toss. 🏏"),
+('md', "## Step 6: Teeno ke weights ek saath dekh\nHara = asli wajah (Kohli, toss), laal = ittefaq (chaddi, sofa, samosa, ...)."),
 ('code', """rang = ["green", "green"] + ["crimson"] * 48
 fig, ax = plt.subplots(3, 1, figsize=(10, 8), sharex=True)
-for a, (t, m) in zip(ax, [("Normal (bina saza)", normal), ("Ridge (L2): sab chhote", ridge), ("Lasso (L1): bakwaas = 0", lasso)]):
+for a, (t, m) in zip(ax, [("Normal (bina fine)", normal), ("Ridge (L2): sab chhote", ridge), ("Lasso (L1): bakwaas = 0", lasso)]):
     a.bar(range(50), m.coef_, color=rang)
     a.set_title(t); a.axhline(0, color="black", linewidth=0.8)
-ax[-1].set_xlabel("feature number (0 = size, 1 = location)")
+ax[-1].set_xlabel("cheez number (0 = Kohli ka form, 1 = toss, 2 = laal chaddi, ...)")
 plt.tight_layout(); plt.show()"""),
-('md', "## Step 7: λ bahut bada = full saza\nSaza itni kadi ki model kuch seekh hi nahi paata."),
-('code', """for alpha in [0.01, 0.1, 1, 5, 20]:
+('md', "## Step 7: λ = fine kitna bhaari\nFine bahut bhaari kar diya toh model Kohli ko bhi zero kar deta hai."),
+('code', """for alpha in [0.01, 0.5, 2, 4, 30]:
     m = Lasso(alpha=alpha, max_iter=10000).fit(X_train, y_train)
     tr, te = galti(m)
-    print(f"alpha (λ) = {alpha:>5}:  zero weights = {int(np.sum(m.coef_ == 0)):>2}/50   naye ghar pe galti = {te:7.1f}")"""),
-('md', "Chhota λ: saza kam, overfitting baaki. Bahut bada λ: sab zero, size bhi, model andha. **Beech ka rakh.**"),
-('md', "## Try karo 🧪\n1. Ridge mein `alpha` ko 0.1, 100, 1000 karke dekh: weights kitne chhote hote hain?\n2. Lasso mein `alpha=1` ko `0.3` kar: kitne bakwaas features wapas aa gaye?\n3. `n = 60` ko `n = 600` kar: normal model ka overfitting kam hua?"),
-('md', END[1].format('Bade weights = overacting. Regularization unpe saza lagata hai: **Loss + λ × penalty**. Ridge (L2) sab weights chhote karta hai, Lasso (L1) bekaar wale seedha zero. λ na bahut chhota, na bahut bada.', 'R² Score')),
+    print(f"alpha (λ) = {alpha:>5}:  zero weights = {int(np.sum(m.coef_ == 0)):>2}/50   Kohli ka weight = {m.coef_[0]:6.2f}   naye match pe galti = {te:7.1f}")"""),
+('md', "Chhota λ: fine halka, chaddi bachi rehti hai. Bahut bada λ: Kohli bhi zero, model andha. **Beech ka rakh.**"),
+('md', "## Try karo 🧪\n1. Ridge mein `alpha` ko 0.1, 100, 1000 karke dekh: chaddi aur Kohli ke weights kitne chhote hote hain?\n2. Lasso mein `alpha` ko `0.5` kar: kitni bakwaas cheezein wapas aa gayi?\n3. `n = 60` ko `n = 600` kar (zyada match): normal model ka overfitting kam hua?"),
+('md', END[1].format('Har cheez ka number = weight = model ka bharosa. Ittefaq ko bada number = overfitting. Regularization har number pe fine lagata hai: **Loss + λ × penalty**. Ridge (L2) sab numbers chhote karta hai, Lasso (L1) bekaar wale seedha zero. λ na bahut chhota, na bahut bada.', 'R² Score')),
 ])
 print('built', len(list(OUT.glob('*.ipynb'))), 'notebooks in', OUT)
