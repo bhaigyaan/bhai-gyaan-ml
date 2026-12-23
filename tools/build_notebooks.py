@@ -1,4 +1,4 @@
-"""Bhai Gyaan ML: beginner notebooks, one per reel (ML #1 to ML #17).
+"""Bhai Gyaan ML: beginner notebooks, one per reel (ML #1 to ML #18).
 Style: very small steps, tiny data you can read, Hinglish explanations, simple code, "Try karo" at the end.
 Run:  python build_beginner_notebooks.py <repo_dir>      (writes <repo_dir>/notebooks/*.ipynb)
 """
@@ -1136,5 +1136,62 @@ plt.tight_layout(); plt.show()"""),
 ('md', "Chhota λ: fine halka, chaddi bachi rehti hai. Bahut bada λ: Kohli bhi zero, model andha. **Beech ka rakh.**"),
 ('md', "## Try karo 🧪\n1. Ridge mein `alpha` ko 0.1, 100, 1000 karke dekh: chaddi aur Kohli ke weights kitne chhote hote hain?\n2. Lasso mein `alpha` ko `0.5` kar: kitni bakwaas cheezein wapas aa gayi?\n3. `n = 60` ko `n = 600` kar (zyada match): normal model ka overfitting kam hua?"),
 ('md', END[1].format('Har cheez ka number = weight = model ka bharosa. Ittefaq ko bada number = overfitting. Regularization har number pe fine lagata hai: **Loss + λ × penalty**. Ridge (L2) sab numbers chhote karta hai, Lasso (L1) bekaar wale seedha zero. λ na bahut chhota, na bahut bada.', 'R² Score')),
+])
+build('ML18_R2_Score_Model_ka_Report_Card', [
+head(18, 'R² Score · Model ka report card',
+     'Kahat Kabeer sansaar mein bhaanti bhaanti ke log, kuch thode, kuch zyada, kuch ati madarchod. Model bhi aise hi hote hain. Bimla aunty ka model mohalle ke har bacche ke marks batata hai. Chintu ne kuch nahi padha, toh har bacche ke liye ek hi **tukka** maarta hai: class ka average. Chintu ki saari galti = **SS total**, model ki galti = **SS residual**. **R² = 1 − SSres / SStot** = model Chintu ke tukke se kitna behtar. **1** = topper, **0** = model bhi tukka, **negative** = tukke se bhi ghatiya.',
+     '- Chintu ka tukka (average) aur uski galti: SS total\n- Aunty ka model (LinearRegression) aur uski galti: SS residual\n- R² khud haath se nikaalna, phir `r2_score` se match karna\n- Teen report card: R² = 1, R² = 0, R² negative'),
+('md', "## Step 1: Tools import kar"),
+('code', """import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score"""),
+('md', "## Step 2: Mohalle ke bacche\nHar bacche ke **padhai ke ghante** aur uske **marks**. Zyada padhai, zyada marks, par thoda upar neeche bhi."),
+('code', """rng = np.random.default_rng(18)
+ghante = rng.uniform(0, 8, 40).round(1)                              # roz kitne ghante padha
+marks = np.clip(25 + 8 * ghante + rng.normal(0, 7, 40), 0, 100).round()  # asli marks
+
+print("pehle 5 bacche:")
+for g, m in zip(ghante[:5], marks[:5]):
+    print(f"   {g:>3} ghante  ->  {m:>3.0f} marks")"""),
+('md', "## Step 3: Chintu ka tukka 🎯\nChintu ne kuch nahi padha. Woh har bacche ke liye ek hi number bolta hai: **class ka average**."),
+('code', """tukka = marks.mean()
+print(f"Chintu ka tukka (sabke liye): {tukka:.1f}")
+
+# galti ko square karke jodte hain, taaki minus wali galti plus wali ko cancel na kare
+ss_total = np.sum((marks - tukka) ** 2)
+print(f"Chintu ki saari galti (SS total): {ss_total:,.0f}")"""),
+('md', "## Step 4: Aunty ka model 🤖\nYe har bacche ke ghante dekh ke **alag number** batata hai."),
+('code', """X = ghante.reshape(-1, 1)
+model = LinearRegression().fit(X, marks)
+andaza = model.predict(X)
+
+ss_residual = np.sum((marks - andaza) ** 2)
+print(f"Aunty ke model ki saari galti (SS residual): {ss_residual:,.0f}")"""),
+('md', "## Step 5: R² nikaal\n**R² = 1 − SS residual / SS total** = model Chintu ke tukke se kitna behtar hai."),
+('code', """r2_haath = 1 - ss_residual / ss_total
+print(f"R² (haath se):      {r2_haath:.3f}")
+print(f"R² (r2_score se):   {r2_score(marks, andaza):.3f}")
+print(f"Report card: {r2_haath * 100:.0f} / 100")
+print(f"Matlab marks ke upar neeche ka {r2_haath * 100:.0f}% model ne samjha (variance explained)")"""),
+('md', "## Step 6: Dono ki galti dekh\nLaal = Chintu ki galti, hara = model ki galti."),
+('code', """fig, ax = plt.subplots(1, 2, figsize=(12, 4.5), sharey=True)
+order = np.argsort(ghante)
+for a, (naam, pred, rang) in zip(ax, [("Chintu ka tukka", np.full_like(marks, tukka), "crimson"), ("Aunty ka model", andaza, "green")]):
+    a.vlines(ghante, marks, pred, color=rang, alpha=0.6)
+    a.scatter(ghante, marks, color="black", zorder=3)
+    a.plot(ghante[order], pred[order], color=rang, linewidth=3)
+    a.set_title(naam); a.set_xlabel("padhai ke ghante"); a.grid(True)
+ax[0].set_ylabel("marks")
+plt.tight_layout(); plt.show()"""),
+('md', "## Step 7: Teen report card\n- Galti zero → R² = **1** (topper)\n- Model bhi tukka maare → R² = **0**\n- Model ulta chale → R² **negative** (ati madarchod 🤡)"),
+('code', """topper = marks.copy()                      # har bacche ka ekdum sahi number
+chintu_jaisa = np.full_like(marks, tukka)  # model bhi average hi bole
+ulta = 2 * tukka - andaza                  # zyada padhai = kam marks, ulta model
+
+for naam, pred in [("Topper model     ", topper), ("Tukka model      ", chintu_jaisa), ("Ulta model       ", ulta)]:
+    print(f"{naam} R² = {r2_score(marks, pred):6.2f}")"""),
+('md', "## Try karo 🧪\n1. Step 2 mein shor `7` ko `25` kar de. R² kam hua?\n2. Step 2 mein shor `7` ko `1` kar de. R² 1 ke kitne paas gaya?\n3. Apna ek model bana: har bacche ko `70` bol. Uska R² kya aaya, aur kyun?"),
+('md', END[1].format('Model ko number dene ke liye usse Chintu ke tukke (average) se compare karo. **R² = 1 − SS residual / SS total**. 1 = perfect, 0 = average jitna bekaar, negative = average se bhi ghatiya. R² batata hai marks ke upar neeche ka kitna hissa model ne samjha (variance explained).', 'Classification vs Regression')),
 ])
 print('built', len(list(OUT.glob('*.ipynb'))), 'notebooks in', OUT)
