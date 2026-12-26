@@ -29,8 +29,9 @@ Reel mein jo example tha (spam filter, Bandra vs Virar, Lalit ka ratta, chai tap
 | 16 | Polynomial Regression | Chakke ka curve, seedhi line chaand pe, x² naya feature, y = ax² + bx + c, degree, degree 15 = overfitting | [ML16](notebooks/ML16_Polynomial_Regression_Chakka_ka_Curve.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaigyaan/bhai-gyaan-ml/blob/main/notebooks/ML16_Polynomial_Regression_Chakka_ka_Curve.ipynb) |
 | 17 | Regularization (Ridge / Lasso) | Lalit ka cricket model aur lucky laal chaddi, weight = bharosa, har number pe fine: Loss + λ × penalty, Ridge (L2) sab chhote, Lasso (L1) chaddi/sofa/samosa = 0, λ bahut bada = Kohli bhi zero | [ML17](notebooks/ML17_Regularization_Ridge_Lasso_Overacting_Weights_ko_Saza.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaigyaan/bhai-gyaan-ml/blob/main/notebooks/ML17_Regularization_Ridge_Lasso_Overacting_Weights_ko_Saza.ipynb) |
 | 18 | R² Score | Chintu ka tukka (average) vs Bimla aunty ka model, SS total vs SS residual, R² = 1 − SSres/SStot, 1 = topper, 0 = tukka, negative = tukke se bhi ghatiya, variance explained | [ML18](notebooks/ML18_R2_Score_Model_ka_Report_Card.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaigyaan/bhai-gyaan-ml/blob/main/notebooks/ML18_R2_Score_Model_ka_Report_Card.ipynb) |
+| 19 | Classification vs Regression | Chintu ki crush ka reply: kitne minute = number = regression, reply / seen / block = dabba = class = classification, aadha block nahi hota, exam ke marks vs pass / fail | [ML19](notebooks/ML19_Classification_vs_Regression_Crush_ka_Reply.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaigyaan/bhai-gyaan-ml/blob/main/notebooks/ML19_Classification_vs_Regression_Crush_ka_Reply.ipynb) |
 
-Naye episode aate rahenge. Kal: **Classification vs Regression**.
+Naye episode aate rahenge. Kal: **Logistic Regression**.
 
 ## Kaise chalayein
 

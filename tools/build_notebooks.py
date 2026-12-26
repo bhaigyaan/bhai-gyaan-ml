@@ -1,4 +1,4 @@
-"""Bhai Gyaan ML: beginner notebooks, one per reel (ML #1 to ML #18).
+"""Bhai Gyaan ML: beginner notebooks, one per reel (ML #1 to ML #19).
 Style: very small steps, tiny data you can read, Hinglish explanations, simple code, "Try karo" at the end.
 Run:  python build_beginner_notebooks.py <repo_dir>      (writes <repo_dir>/notebooks/*.ipynb)
 """
@@ -1193,5 +1193,94 @@ for naam, pred in [("Topper model     ", topper), ("Tukka model      ", chintu_j
     print(f"{naam} R² = {r2_score(marks, pred):6.2f}")"""),
 ('md', "## Try karo 🧪\n1. Step 2 mein shor `7` ko `25` kar de. R² kam hua?\n2. Step 2 mein shor `7` ko `1` kar de. R² 1 ke kitne paas gaya?\n3. Apna ek model bana: har bacche ko `70` bol. Uska R² kya aaya, aur kyun?"),
 ('md', END[1].format('Model ko number dene ke liye usse Chintu ke tukke (average) se compare karo. **R² = 1 − SS residual / SS total**. 1 = perfect, 0 = average jitna bekaar, negative = average se bhi ghatiya. R² batata hai marks ke upar neeche ka kitna hissa model ne samjha (variance explained).', 'Classification vs Regression')),
+])
+build('ML19_Classification_vs_Regression_Crush_ka_Reply', [
+head(19, 'Classification vs Regression · Crush ka reply',
+     'Chintu ne crush ko "Hi" bheja aur raat bhar phone ghoora. Bhai ne kaha: pehle decide kar, jawaab mein **number** chahiye ya **category**. "Reply **kitne minute** mein aayega?" ka jawaab ek number hai, 2 bhi, 7.5 bhi, toh **regression**. "Reply karegi, seen pe chhodegi, ya block?" ka jawaab ek dabba hai, toh **classification**, aur har dabba ek **class**. Same data, bas sawaal badla, aur model badal gaya.',
+     '- Ek hi data se do sawaal: kitne minute (number) aur kaunsa dabba (class)\n- `LinearRegression` se number, `LogisticRegression` se class\n- Dono ko check karne ka tareeka alag kyun hota hai\n- "Aadha block" kyun nahi hota: class ko number samajhne ki galti\n- Exam wala khel: marks vs pass / fail'),
+('md', "## Step 1: Tools import kar"),
+('code', """import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.metrics import mean_absolute_error, accuracy_score"""),
+('md', "## Step 2: Mohalle ke 300 ladkon ki chat 📱\nYe data humne khud banaya hai (asli chat nahi hai). Har ladke ke baare mein do cheezein pata hain:\n- `mazaak`: message kitna funny tha, 0 se 10\n- `hi_count`: bina reply ke kitni baar \"Hi\" bhej chuka hai\n\nAur do jawaab:\n- `minute`: usne **kitne minute** mein message pe kuch kiya\n- `kya_hua`: usne **kya** kiya (reply / seen / block)"),
+('code', """rng = np.random.default_rng(19)
+n = 300
+mazaak = rng.uniform(0, 10, n).round(1)
+hi_count = rng.integers(1, 11, n)
+
+# jawaab 1: kitne minute (number)
+minute = np.clip(40 - 3 * mazaak + 2.5 * hi_count + rng.normal(0, 4, n), 0.5, None).round(1)
+
+# jawaab 2: kya hua (class)
+mood = mazaak - hi_count + rng.normal(0, 1, n)
+kya_hua = np.where(mood > 1, "reply", np.where(mood > -4, "seen", "block"))
+
+data = pd.DataFrame({"mazaak": mazaak, "hi_count": hi_count, "minute": minute, "kya_hua": kya_hua})
+print(data["kya_hua"].value_counts(), "\\n")
+data.head()"""),
+('md', "## Step 3: Data ko do hisson mein baant\nTrain pe model seekhega, test pe uska exam hoga. Dono sawaalon ke liye **wahi** ladke."),
+('code', """X = data[["mazaak", "hi_count"]]
+X_train, X_test, min_train, min_test, cls_train, cls_test = train_test_split(
+    X, data["minute"], data["kya_hua"], test_size=0.25, random_state=19)
+print("train:", len(X_train), " test:", len(X_test))"""),
+('md', "## Step 4: Sawaal 1, kitne minute? 📏 → Regression\nJawaab ek number hai, chhota bada kuch bhi."),
+('code', """reg = LinearRegression().fit(X_train, min_train)
+
+chintu = pd.DataFrame({"mazaak": [1.0], "hi_count": [9]})   # mazaak zero, Hi nau baar
+print(f"Chintu ke message pe kuch hoga: {reg.predict(chintu)[0]:.1f} minute mein")
+
+galti = mean_absolute_error(min_test, reg.predict(X_test))
+print(f"Model average mein {galti:.1f} minute se galat hota hai")"""),
+('md', "## Step 5: Sawaal 2, kya karegi? 📦 → Classification\nJawaab teen dabbon mein se ek. Har dabba ek **class** hai."),
+('code', """clf = LogisticRegression(max_iter=1000).fit(X_train, cls_train)
+
+print("Classes (dabbe):", list(clf.classes_))
+print("Chintu ki class:", clf.predict(chintu)[0], "\\n")
+for c, p in zip(clf.classes_, clf.predict_proba(chintu)[0]):
+    print(f"   {c:<6} {p * 100:5.1f}%")
+
+sahi = accuracy_score(cls_test, clf.predict(X_test))
+print(f"\\nTest mein {sahi * 100:.0f}% ladkon ka dabba sahi bataya")"""),
+('md', "**Dhyan de:** regression ko hum **kitne minute se galat** pe check karte hain, classification ko **kitne % sahi** pe. Jawaab ka type badla toh number dene ka tareeka bhi badla.\n\n`LogisticRegression` ke naam mein regression hai, par kaam classification ka karta hai. Uski kahani agle episode mein."),
+('md', "## Step 6: Dono ko dekh\nLeft mein rang ek se doosre mein **dheere dheere** badalta hai (number). Right mein **seedhi deewar** hai (class)."),
+('code', """gx, gy = np.meshgrid(np.linspace(0, 10, 200), np.linspace(1, 10, 200))
+grid = pd.DataFrame({"mazaak": gx.ravel(), "hi_count": gy.ravel()})
+rang = {"reply": "tab:green", "seen": "tab:blue", "block": "tab:red"}
+number_of = {"reply": 0, "seen": 1, "block": 2}
+
+fig, ax = plt.subplots(1, 2, figsize=(13, 5), sharey=True)
+m = ax[0].contourf(gx, gy, reg.predict(grid).reshape(gx.shape), levels=40, cmap="viridis")
+fig.colorbar(m, ax=ax[0], label="kitne minute")
+ax[0].set_title("Regression = NUMBER")
+
+z = pd.Series(clf.predict(grid)).map(number_of).to_numpy().reshape(gx.shape)
+ax[1].contourf(gx, gy, z, levels=[-0.5, 0.5, 1.5, 2.5], colors=list(rang.values()), alpha=0.25)
+for c, col in rang.items():
+    d = data[data["kya_hua"] == c]
+    ax[1].scatter(d["mazaak"], d["hi_count"], color=col, s=18, label=c)
+ax[1].legend(); ax[1].set_title("Classification = CLASS")
+for a in ax: a.set_xlabel("message kitna funny (mazaak)")
+ax[0].set_ylabel("kitni baar Hi bheja")
+plt.tight_layout(); plt.show()"""),
+('md', "## Step 7: \"Aadha block\" wali galti 🚫\nKoi chutiya dabbon ko number de de: reply = 0, seen = 1, block = 2, aur upar se regression laga de. Dekh kya hota hai."),
+('code', """galat = LinearRegression().fit(X_train, cls_train.map(number_of))
+print("Regression bolta hai:", galat.predict(X_test.head(5)).round(2))
+print("Sahi model bolta hai:", list(clf.predict(X_test.head(5))))
+print("\\nDashamlav wala dabba kaunsa hota hai? Koi nahi. Aadha block thodi na hota hai.")"""),
+('md', "## Step 8: Exam wahi, sawaal badla 📝\nEk hi `ghante` se dono sawaal pooch."),
+('code', """ghante = rng.uniform(0, 8, 200).reshape(-1, 1)
+marks = np.clip(10 + 9 * ghante.ravel() + rng.normal(0, 8, 200), 0, 100)
+result = np.where(marks >= 33, "pass", "fail")
+
+kitne = LinearRegression().fit(ghante, marks)
+kya = LogisticRegression().fit(ghante, result)
+
+for g in (1, 3, 6):
+    print(f"{g} ghante padha ->  marks: {kitne.predict([[g]])[0]:5.1f}   result: {kya.predict([[g]])[0]}")"""),
+('md', "## Try karo 🧪\n1. Step 4 mein Chintu ka `hi_count` `1` aur `mazaak` `9` kar de. Minute aur class dono kaise badle?\n2. In mein se kaunsa regression hai, kaunsa classification: kal ka temperature, kal baarish hogi ya nahi, ghar ka daam, email spam hai ya nahi?\n3. Step 8 mein pass ka number `33` se `60` kar de. Kaunsa model badla, aur kaunsa wahi raha?"),
+('md', END[1].format('Pehle sawaal dekh. Jawaab **number** hai (kitne minute, kitna daam, kitne marks) toh **regression**. Jawaab **dabba / class** hai (reply ya block, spam ya nahi, pass ya fail) toh **classification**. Data wahi reh sakta hai, sawaal badalte hi model badal jaata hai.', 'Logistic Regression')),
 ])
 print('built', len(list(OUT.glob('*.ipynb'))), 'notebooks in', OUT)
